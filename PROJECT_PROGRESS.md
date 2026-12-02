@@ -27,22 +27,23 @@ Posljednje ažuriranje: 2026-12-02
 | 5.7 – Library i Wishlist | `71daa77` Redesign Library and Wishlist screens |
 | 5.8 – detalji knjige | `79343ae` Redesign book detail screen |
 | 5.9 – Add/Edit, pretraga, skeniranje | `0d71da7` Restyle add/edit, search and scan dialogs |
-| 5.10 – čišćenje (grupa A) i dokumentacija | (ovaj commit) Clean up old colors and update docs for redesign |
+| 5.10 – čišćenje (grupa A) i dokumentacija | `afec9fd` Clean up old colors and update docs for redesign |
+| 5.13 – čišćenje resursa nekorištenih i prije redizajna (grupa B) | (ovaj commit) Remove resources unused before the redesign |
 
 Odluke u 5.10: brišu se samo ostaci redizajna (grupa A); resursi nekorišteni i prije redizajna (grupa B)
 idu u zadatak 5.13. Ikonica aplikacije ostaje PNG ilustracija; pozadina adaptivne ikone je papir `#FAF7F2`.
+Poslije 5.13 u projektu nema nijednog nekorištenog drawable-a, layouta, boje, stringa ni dimenzije.
 
 ## Trenutni zadatak
 
-Faza 5 – završni koraci na grani `redesign-paper-ink`: commit za 5.10.
+Faza 5 – završni koraci na grani `redesign-paper-ink`: commit za 5.13.
 
 ## Naredni koraci
 
 1. 5.12 – novi screenshotovi (korisnik ih pravi na emulatoru), zatim ažurirati README
 2. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
-3. 5.13 – čišćenje resursa nekorištenih i prije redizajna (grupa B)
-4. Merge `redesign-paper-ink` → `main` i `git push` – samo uz izričito odobrenje
-5. Faza 6 – testovi
+3. Merge `redesign-paper-ink` → `main` i `git push` – samo uz izričito odobrenje
+4. Faza 6 – testovi
 
 ## Napomene
 

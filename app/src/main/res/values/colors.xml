@@ -27,13 +27,7 @@
     <color name="shadow_tint">#295C462D</color>
 
     <color name="white">#FFFFFFFF</color>
-    <color name="black">#FF000000</color>
 
     <!-- Placeholder blocks shown while lists load (shimmer_*.xml) -->
     <color name="shimmer_base">@color/surface_variant</color>
-
-    <!-- Legacy aliases, still used by color/nav_item_color.xml (an old, unused selector that is
-         left for a later cleanup together with the other resources unused before the redesign) -->
-    <color name="accent">@color/primary_container</color>
-    <color name="nav_unselected">@color/text_secondary</color>
 </resources>
