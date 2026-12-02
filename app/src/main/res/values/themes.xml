@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Material 3 theme. Every color role points to a token from colors.xml, so Material
-         widgets (buttons, chips, dialogs, text fields, date picker) use the Paper & Ink palette. -->
-    <style name="Theme.PersonalLibrary" parent="Theme.Material3.Light.NoActionBar">
+         widgets (buttons, chips, dialogs, text fields, date picker) use the Paper & Ink palette.
+         DayNight: Material's own defaults switch with the system dark mode, and our tokens switch
+         through values-night/colors.xml, so one theme covers both light and dark. -->
+    <style name="Theme.PersonalLibrary" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -38,8 +40,8 @@
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:navigationBarColor">@color/surface</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/light_system_bars</item>
     </style>
 
     <!-- Scanner screen stays dark on purpose (camera preview) -->

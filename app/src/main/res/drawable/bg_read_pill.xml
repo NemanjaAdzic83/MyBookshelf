@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- "Read" pill on a cover in the grid. Fixed teal (not a theme token): it sits on the cover
+     image, and its text is white in both themes. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="12dp" />
-    <solid android:color="@color/success_color" />
+    <solid android:color="#23565F" />
 </shape>

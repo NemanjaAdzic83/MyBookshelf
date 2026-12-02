@@ -18,7 +18,7 @@ Sve se čuva lokalno (offline-first), internet treba samo za pretragu po ISBN-u 
   AGP 8.2.0 ne radi sa JDK 21 + Java 17 (greška u `jlink`) – ne vraćati na 8.2.0.
 - **Mreža na razvojnom računaru:** Avast HTTPS scanning mora biti isključen, inače Gradle ne može
   preuzeti biblioteke (`PKIX path building failed`).
-- **UI:** XML layouti + ViewBinding, ConstraintLayout, Material Components (`Theme.MaterialComponents.Light`)
+- **UI:** XML layouti + ViewBinding, ConstraintLayout, Material 3 (`Theme.Material3.DayNight`, svijetla + tamna tema)
 - **Arhitektura:** MVVM – ViewModel + LiveData
 - **Baza:** Room (SQLite), trenutno **verzija 5**, `exportSchema = false`
 - **Mreža:** OkHttp (Google Books API, Open Library)
@@ -56,8 +56,13 @@ Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragment
 - **Naslovnice:** uvijek učitavati preko `CoverLoader` (otkazuje stare Glide zahtjeve u recikliranim redovima).
   Web naslovnice moraju biti `https` – `usesCleartextTraffic="false"`.
 - **Google Books API ključ** je u `local.properties` (`GOOGLE_BOOKS_API_KEY`), nikad u Git-u.
-- **Tema:** svijetla pozadina sistemskih traka → `windowLightStatusBar` / `windowLightNavigationBar` = `true`.
-  Ekran skenera ima posebnu tamnu temu `Theme.PersonalLibrary.Scanner`.
+- **Boje ("Paper & Ink"):** samo semantički tokeni iz `values/colors.xml` (`primary`, `surface`, `text_secondary`…),
+  tamne vrijednosti istih imena u `values-night/colors.xml`. Nikad zakucan hex u layoutu – izuzetak su elementi
+  preko naslovnice (npr. `ic_read_stamp`), jer slika izgleda isto u obje teme. Terakota (`tertiary`) samo za ikone
+  i brojeve ≥ 24sp, za tekst `on_tertiary_container`.
+- **Tema:** `windowLightStatusBar` / `windowLightNavigationBar` = `@bool/light_system_bars`
+  (`true` u `values`, `false` u `values-night`). Ekran skenera ima posebnu tamnu temu `Theme.PersonalLibrary.Scanner`.
+- **Tipografija:** stilovi iz `values/type.xml` (`TextAppearance.App.*`), Literata samo za naslove; bez `textStyle="bold"` na Literata tekstu.
 - **Commit poruke** na engleskom, jedna logička cjelina po commitu.
 
 ## Pokretanje

@@ -96,8 +96,10 @@ stare nazive gasimo postepeno (5.10), ekran po ekran.
 **Fajlovi:** Novo: `res/values-night/colors.xml`, `res/values-night/themes.xml`. Izmjena: `ic_arrow_back.xml`, `ic_edit.xml`, `ic_more_vert.xml`, `ic_add.xml`, `ic_calendar.xml`, `ic_book_placeholder.xml`, `CLAUDE.md` (pravilo o temi)
 
 - [ ] `values-night/colors.xml` – samo tokeni (kolona "Tamno"); aliasi ostaju u `values/` i automatski prate tokene.
-- [ ] `values-night/themes.xml` – isti `Theme.PersonalLibrary` sa parentom `Theme.Material3.Dark.NoActionBar`, `windowLightStatusBar` i `windowLightNavigationBar` = `false`.
-- [ ] Ikonice sa zakucanom bojom: `fillColor` → `@android:color/white` ostaje, a boju daje `app:tint` u layoutu (`?attr/colorOnSurface`) – ili `fillColor="?attr/colorOnSurface"` direktno u vektoru (radi od API 24).
+- [x] ~~`values-night/themes.xml`~~ → urađeno jednostavnije: parent `Theme.Material3.DayNight.NoActionBar` + `@bool/light_system_bars` (`values/bools.xml` = true, `values-night/bools.xml` = false). Jedna tema, nema dupliranja.
+- [x] Stari header-i sa prelivom dobili sopstvene boje `header_gradient_start/end` (tamne u obje teme, bijeli tekst ostaje čitljiv) – nestaju u 5.6–5.8.
+- [x] Bijele ikonice (`ic_arrow_back`, `ic_edit`, `ic_more_vert`) ostaju bijele dok su na tamnim header-ima; tint dobijaju u 5.6–5.8 kad header postane svijetao.
+- [x] Chip tekst kad je odabran → `on_primary`; oznaka "pročitano" na naslovnici → fiksni teal (stoji na slici, ne na pozadini).
 - [ ] `ic_book_placeholder.xml` – indigo nijanse → `surface_variant` / `outline` / `text_secondary`.
 - [ ] Provjera: `adb shell cmd uimode night yes` pa `… night no`; svaki ekran u obje teme; ikonice statusne trake vidljive (svijetle u tamnoj temi, tamne u svijetloj).
 

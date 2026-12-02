@@ -49,6 +49,11 @@
     <!-- Temporary: the navigation pill is still teal (primary) until task 5.5 -->
     <color name="nav_unselected">@color/primary_container</color>
 
+    <!-- Legacy dark header gradient with white text (removed in tasks 5.6–5.8).
+         Own colors, because text_primary turns light in the dark theme. -->
+    <color name="header_gradient_start">#1F1B16</color>
+    <color name="header_gradient_end">#23565F</color>
+
     <!-- Home dashboard (legacy, replaced in task 5.6) -->
     <color name="stat_ring_track">#33000000</color>
     <color name="stat_chip_bg">@color/surface</color>

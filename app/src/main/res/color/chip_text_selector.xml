@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- NOVO: boja teksta chipa - bijela kada je označen, inače primarna -->
+<!-- Chip text color: on_primary when checked (the chip background is primary), otherwise primary.
+     on_primary is white in the light theme and dark teal in the dark theme. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/white" android:state_checked="true"/>
+    <item android:color="@color/on_primary" android:state_checked="true"/>
     <item android:color="@color/primary"/>
 </selector>

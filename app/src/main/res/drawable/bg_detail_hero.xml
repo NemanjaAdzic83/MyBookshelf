@@ -3,5 +3,5 @@
      Solid colour is visible while the cover image is still loading. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:bottomLeftRadius="28dp" android:bottomRightRadius="28dp" />
-    <solid android:color="@color/primary_dark" />
+    <solid android:color="@color/header_gradient_start" />
 </shape>
