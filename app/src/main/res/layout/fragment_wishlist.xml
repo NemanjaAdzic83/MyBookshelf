@@ -21,12 +21,11 @@
 
         <TextView
             android:id="@+id/tv_title"
+            android:textAppearance="@style/TextAppearance.App.Headline"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="@string/wishlist_title"
             android:textColor="@color/white"
-            android:textSize="22sp"
-            android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/tv_count_badge"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -99,14 +98,13 @@
 
         <TextView
             android:id="@+id/tv_empty_title"
+            android:textAppearance="@style/TextAppearance.App.Title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:gravity="center"
             android:text="@string/empty_wishlist"
             android:textColor="@color/text_primary"
-            android:textSize="18sp"
-            android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@id/tv_empty_sub"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

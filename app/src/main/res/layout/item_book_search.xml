@@ -48,6 +48,7 @@
 
         <TextView
             android:id="@+id/tv_title"
+            android:textAppearance="@style/TextAppearance.App.BookTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
@@ -55,8 +56,6 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/text_primary"
-            android:textSize="17sp"
-            android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@id/tv_author"
             app:layout_constraintEnd_toStartOf="@id/iv_chevron"
             app:layout_constraintStart_toEndOf="@id/cover_card"

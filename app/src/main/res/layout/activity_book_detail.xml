@@ -101,13 +101,12 @@
 
             <TextView
                 android:id="@+id/tv_title"
+                android:textAppearance="@style/TextAppearance.App.Headline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:lineSpacingMultiplier="1.1"
-                android:textColor="@color/text_primary"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+                android:textColor="@color/text_primary" />
 
             <TextView
                 android:id="@+id/tv_author"
@@ -225,12 +224,11 @@
 
                     <TextView
                         android:id="@+id/tv_more_title"
+                        android:textAppearance="@style/TextAppearance.App.Title"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textColor="@color/text_primary"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/text_primary" />
 
                     <TextView
                         android:id="@+id/tv_more_count"

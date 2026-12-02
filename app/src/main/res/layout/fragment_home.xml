@@ -22,6 +22,7 @@
 
         <TextView
             android:id="@+id/tv_app_name"
+            android:textAppearance="@style/TextAppearance.App.Headline"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
@@ -29,8 +30,6 @@
             android:maxLines="1"
             android:text="@string/app_name"
             android:textColor="@color/white"
-            android:textSize="24sp"
-            android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/btn_backup_menu"
             app:layout_constraintEnd_toStartOf="@id/btn_backup_menu"
             app:layout_constraintStart_toStartOf="parent"
@@ -311,13 +310,12 @@
             <!-- ===== "Recently added" row ===== -->
             <TextView
                 android:id="@+id/tv_recent_title"
+                android:textAppearance="@style/TextAppearance.App.Title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:text="@string/home_recent_title"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold"
                 app:layout_constraintEnd_toStartOf="@id/tv_see_all"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/card_wishlist" />
@@ -390,14 +388,13 @@
 
                 <TextView
                     android:id="@+id/tv_empty_title"
+                    android:textAppearance="@style/TextAppearance.App.Title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:gravity="center"
                     android:text="@string/empty_library"
                     android:textColor="@color/text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tv_empty_icon" />

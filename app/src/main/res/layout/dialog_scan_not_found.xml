@@ -21,14 +21,13 @@
     <!-- [ISPRAVKA L16] "pronadjena" -> "pronađena", "rucno" -> "ručno" ... sada u strings.xml -->
     <TextView
         android:id="@+id/tv_title"
+        android:textAppearance="@style/TextAppearance.App.Title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="@string/dlg_not_found_title"
         android:textColor="@color/text_primary"
-        android:textSize="19sp"
-        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_icon" />
