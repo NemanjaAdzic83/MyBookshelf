@@ -36,25 +36,49 @@ Faze 4 i dalje su **prijedlog** – redoslijed i obim treba potvrditi prije poč
 | 4.3 | Ažurirati `README.md`: screenshotovi, nove funkcije (backup, pročitano, sortiranje, izdavač/serija), izvor podataka i naslovnica (Open Library, Google Books), ukloniti zastarjelu stavku "No backup/export" | README na GitHubu prikazuje slike i tačan opis |
 | 4.4 | Dodati Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) za Gradle 8.2 | `./gradlew assembleDebug` radi iz terminala na čistom klonu |
 
-## Faza 5 – Testovi (prijedlog)
+## Faza 5 – Redizajn "Paper & Ink" (5.1–5.10 urađeno na grani `redesign-paper-ink`)
+
+Detaljan plan: `docs/plans/2026-12-02-redesign-paper-ink.md`. Mockup: https://claude.ai/artifact/Dj6K4HStyp8yCYm9gjSv3p
 
 | # | Zadatak | Kako provjeriti |
 |---|---|---|
-| 5.1 | Unit testovi za čistu logiku (formatiranje imena, pretraga bez dijakritika, duplikati, `GenreConstants`) | `./gradlew test` zelen |
-| 5.2 | Instrumented testovi za `BookDao` (in-memory Room baza) | `./gradlew connectedAndroidTest` zelen |
-| 5.3 | Test migracija baze 1→5 (`MigrationTestHelper`, zahtijeva `exportSchema = true`) | Stara baza se otvara bez greške i bez gubitka podataka |
-| 5.4 | Test backup round-trip (export pa import daje iste knjige) | Broj i podaci knjiga isti |
+| 5.1 | Paleta kao tokeni u `colors.xml`, stari nazivi kao aliasi | Build prolazi, cijela app u novim bojama |
+| 5.2 | Material 3 tema (`Theme.Material3.Light`) i M3 stilovi widgeta | Svi ekrani i dijalozi rade, dugmad bez VELIKIH slova |
+| 5.3 | Serifni font Literata za naslove knjiga, 4 stila teksta | Naslovi serifni, ćirilica i dijakritici ispravni |
+| 5.4 | Tamna tema (`values-night`) | Svaki ekran čitljiv u obje teme |
+| 5.5 | Svijetla plutajuća navigacija, FAB u `primary` | Animacija i rotacija rade kao prije |
+| 5.6 | Home: jedna kartica napretka, red wishliste, karusel | Odgovara mockupu, prazno stanje radi |
+| 5.7 | Library i Wishlist: ravan header, novi chipovi i kartice | Filteri i sortiranje rade kao prije |
+| 5.8 | Detalji knjige: bez hero pozadine, bez duplih podataka, nova dugmad | Sve akcije rade kao prije |
+| 5.9 | Add/Edit, pretraga, dijalozi skeniranja, skener | Svi tokovi dodavanja rade u obje teme |
+| 5.10 | Čišćenje starih boja/drawable-a, ikonica app-a, dokumentacija | Nema nekorištenih resursa, README ažuran |
+| 5.11 | (opciono) Animacija "pročitano" i bolja prazna stanja | Animacija ne blokira akciju |
+| 5.12 | Novi screenshotovi za README (stari prikazuju dizajn prije redizajna) | README prikazuje Paper & Ink, svijetlu i tamnu temu |
+| 5.13 | Obrisati resurse nekorištene i prije redizajna: `ic_delete`, `bg_bottom_nav`, `bg_cover_bottom_fade`, `bg_detail_sheet_top`, `color/nav_item_color` (+ aliasi `accent`, `nav_unselected`), boja `black`, 10 starih stringova, nekorištene dimenzije u `dimens.xml` | Skripta za nekorištene resurse ne nalazi ništa, build prolazi |
 
-## Faza 6 – Poznata ograničenja iz README-a (prijedlog)
+## Faza 6 – Testovi (prijedlog)
 
 | # | Zadatak | Kako provjeriti |
 |---|---|---|
-| 6.1 | Čuvati ISBN uz knjigu (baza v6 + migracija + backup) | ISBN vidljiv na detaljima, preživi export/import |
-| 6.2 | Upozorenje na duplikat pri skeniranju po ISBN-u | Skeniranje iste knjige dvaput javlja da već postoji |
-| 6.3 | Pretraga koja povezuje ćirilicu i latinicu (`Андрић` ↔ `Andrić`) | Obje varijante nalaze istu knjigu |
+| 6.1 | Unit testovi za čistu logiku (formatiranje imena, pretraga bez dijakritika, duplikati, `GenreConstants`) | `./gradlew test` zelen |
+| 6.2 | Instrumented testovi za `BookDao` (in-memory Room baza) | `./gradlew connectedAndroidTest` zelen |
+| 6.3 | Test migracija baze 1→5 (`MigrationTestHelper`, zahtijeva `exportSchema = true`) | Stara baza se otvara bez greške i bez gubitka podataka |
+| 6.4 | Test backup round-trip (export pa import daje iste knjige) | Broj i podaci knjiga isti |
 
-## Faza 7 – Moguće dalje učenje (otvoreno)
+## Faza 7 – Poznata ograničenja iz README-a (prijedlog)
+
+| # | Zadatak | Kako provjeriti |
+|---|---|---|
+| 7.1 | Čuvati ISBN uz knjigu (baza v6 + migracija + backup) | ISBN vidljiv na detaljima, preživi export/import |
+| 7.2 | Upozorenje na duplikat pri skeniranju po ISBN-u | Skeniranje iste knjige dvaput javlja da već postoji |
+| 7.3 | Pretraga koja povezuje ćirilicu i latinicu (`Андрић` ↔ `Andrić`) | Obje varijante nalaze istu knjigu |
+
+Nove funkcije iz analize (2026-12-02), za kasnije: statistika čitanja, "trenutno čitam" + godišnji cilj,
+pozajmljene knjige, bilješke/citati. Promjene šeme spojiti u jednu migraciju v5→v6 zajedno sa 7.1.
+
+## Faza 8 – Moguće dalje učenje (otvoreno)
 
 Ideje za kasnije, kad budeš htio da učiš nove tehnologije na postojećem projektu:
 postepeni prelazak na Kotlin, Coroutines/Flow umjesto `ExecutorService` + `Callback`,
-Retrofit umjesto ručnog OkHttp parsiranja, Hilt za dependency injection, tamna tema.
+Retrofit umjesto ručnog OkHttp parsiranja, Hilt za dependency injection.
+(Tamna tema je urađena u fazi 5.)

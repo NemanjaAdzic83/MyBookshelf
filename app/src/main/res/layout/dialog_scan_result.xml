@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dva alternativna skupa dugmadi (nova knjiga / knjiga već postoji) su sada dvije Group-e.
-     Group mijenja vidljivost svih referenciranih view-a odjednom, pa nisu potrebni ugniježdeni
-     LinearLayout-i. Barrier osigurava da dugme "Zatvori" uvijek stoji ispod vidljivog skupa. -->
+<!-- "Book found" dialog. The two alternative button sets (new book / book already exists) are
+     two Groups: a Group changes the visibility of all referenced views at once, so no nested
+     LinearLayouts are needed. The Barrier keeps "Close" below whichever set is visible. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -11,23 +11,24 @@
 
     <TextView
         android:id="@+id/tv_dialog_title"
+        android:textAppearance="@style/TextAppearance.App.Title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/dlg_scan_result_title"
         android:textColor="@color/text_primary"
-        android:textSize="18sp"
-        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.cardview.widget.CardView
         android:id="@+id/cover_card"
-        android:layout_width="110dp"
-        android:layout_height="154dp"
-        android:layout_marginTop="20dp"
-        app:cardCornerRadius="10dp"
+        android:layout_width="112dp"
+        android:layout_height="168dp"
+        android:layout_marginTop="24dp"
+        android:outlineAmbientShadowColor="@color/shadow_tint"
+        android:outlineSpotShadowColor="@color/shadow_tint"
+        app:cardCornerRadius="8dp"
         app:cardElevation="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -44,6 +45,7 @@
 
     <TextView
         android:id="@+id/tv_book_title"
+        android:textAppearance="@style/TextAppearance.App.BookTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -51,8 +53,6 @@
         android:gravity="center"
         android:maxLines="3"
         android:textColor="@color/text_primary"
-        android:textSize="17sp"
-        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cover_card" />
@@ -61,10 +61,10 @@
         android:id="@+id/tv_book_author"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:gravity="center"
+        android:textAppearance="@style/TextAppearance.App.Body"
         android:textColor="@color/text_secondary"
-        android:textSize="14sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_book_title" />
@@ -76,8 +76,8 @@
         android:layout_marginTop="4dp"
         android:fontFamily="monospace"
         android:gravity="center"
-        android:textColor="@color/text_hint"
-        android:textSize="11sp"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_book_author" />
@@ -88,37 +88,42 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:gravity="center"
-        android:textColor="@color/text_hint"
-        android:textSize="11sp"
+        android:textAppearance="@style/TextAppearance.App.Label"
+        android:textColor="@color/text_secondary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_isbn" />
 
+    <!-- Colors are set in ScanResultDialog.setStatus() -->
     <TextView
         android:id="@+id/tv_status"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="32dp"
         android:layout_marginTop="16dp"
-        android:paddingStart="18dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="18dp"
-        android:paddingBottom="8dp"
+        android:background="@drawable/bg_pill"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:textSize="13sp"
-        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_publisher" />
 
-    <!-- Skup 1: knjiga NIJE u kolekciji -->
+    <!-- Set 1: the book is NOT in the collection. Tonal wishlist button, filled library button
+         (the main action, lowest = closest to the thumb). -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_add_wishlist"
         android:layout_width="0dp"
-        android:layout_height="50dp"
-        android:layout_marginTop="20dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="24dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         android:text="@string/add_to_wishlist"
-        android:textSize="14sp"
-        app:backgroundTint="@color/wishlist_color"
-        app:cornerRadius="12dp"
+        android:textColor="@color/on_tertiary_container"
+        android:textSize="16sp"
+        app:backgroundTint="@color/tertiary_container"
+        app:cornerRadius="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_status" />
@@ -126,27 +131,33 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_add_library"
         android:layout_width="0dp"
-        android:layout_height="50dp"
+        android:layout_height="52dp"
         android:layout_marginTop="8dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         android:text="@string/add_to_library"
-        android:textSize="14sp"
+        android:textColor="@color/on_primary"
+        android:textSize="16sp"
         app:backgroundTint="@color/primary"
-        app:cornerRadius="12dp"
+        app:cornerRadius="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btn_add_wishlist" />
 
-    <!-- Skup 2: knjiga VEĆ postoji -->
+    <!-- Set 2: the book is ALREADY in the collection -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_view_book"
         android:layout_width="0dp"
-        android:layout_height="50dp"
-        android:layout_marginTop="20dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="24dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         android:text="@string/scan_view_in_collection"
-        android:textSize="14sp"
+        android:textColor="@color/on_primary"
+        android:textSize="16sp"
         android:visibility="gone"
         app:backgroundTint="@color/primary"
-        app:cornerRadius="12dp"
+        app:cornerRadius="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_status" />
@@ -173,13 +184,15 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_close"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
+        style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="0dp"
-        android:layout_height="44dp"
+        android:layout_height="48dp"
         android:layout_marginTop="8dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         android:text="@string/close"
         android:textColor="@color/text_secondary"
-        android:textSize="13sp"
+        android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

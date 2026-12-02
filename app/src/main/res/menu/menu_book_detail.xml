@@ -5,6 +5,7 @@
         android:id="@+id/action_edit"
         android:icon="@drawable/ic_edit"
         android:title="@string/edit_book"
+        app:iconTint="@color/text_primary"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_delete"

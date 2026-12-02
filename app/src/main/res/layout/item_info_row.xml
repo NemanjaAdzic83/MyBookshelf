@@ -1,30 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One row of the info table on the book detail screen: small label left, value right.
+     Rows are inflated from BookDetailActivity.addInfoRow(). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="?attr/selectableItemBackground">
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical">
 
     <View
         android:id="@+id/v_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/primary_light" />
+        android:background="@color/outline" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
+        android:minHeight="52dp"
         android:orientation="horizontal"
-        android:paddingTop="13dp"
-        android:paddingBottom="13dp">
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
         <TextView
             android:id="@+id/tv_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:textAppearance="@style/TextAppearance.App.Label"
+            android:textColor="@color/text_secondary" />
 
         <TextView
             android:id="@+id/tv_value"
@@ -32,9 +35,9 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
             android:textAlignment="viewEnd"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

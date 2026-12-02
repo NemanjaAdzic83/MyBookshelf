@@ -1,5 +1,6 @@
 package com.personallibrary.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -45,11 +46,14 @@ public class BookListAdapter extends RecyclerView.Adapter<BookListAdapter.ViewHo
         v.tvTitle.setText(b.getTitle());
         v.tvAuthor.setText(b.getFullAuthorName());
 
+        // Status pill: the shape (bg_pill) is in the layout, only its colors depend on the book
+        Context ctx = h.itemView.getContext();
         boolean wish = b.isInWishlist();
         v.tvStatus.setText(wish ? R.string.badge_wishlist : R.string.status_library_short);
-        v.tvStatus.setBackgroundResource(wish ? R.drawable.bg_status_wishlist : R.drawable.bg_status_library);
-        v.tvStatus.setTextColor(ContextCompat.getColor(h.itemView.getContext(),
-                wish ? R.color.wishlist_color : R.color.library_color));
+        v.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(ctx,
+                wish ? R.color.tertiary_container : R.color.primary_container));
+        v.tvStatus.setTextColor(ContextCompat.getColor(ctx,
+                wish ? R.color.on_tertiary_container : R.color.on_primary_container));
 
         CoverLoader.load(v.ivCover, b.getCoverImagePath(), b.getTitle());
         h.itemView.setOnClickListener(x -> listener.onBookClick(b));

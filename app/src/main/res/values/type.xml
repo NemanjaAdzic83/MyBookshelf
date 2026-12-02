@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Paper & Ink type scale: 4 sizes (28 / 20 / 16 / 13sp) =====
+         A TextAppearance sets only font and size. Text color stays in the layout, so the same
+         style works on light and dark backgrounds.
+         Literata (serif) is used for headings and book titles, Roboto (system) for everything else.
+         Literata ships in one weight (SemiBold), so never add textStyle="bold" to it:
+         Android would fake an even bolder version. -->
+
+    <!-- Screen titles: "MyBookshelf", "All books", book title on the detail screen -->
+    <style name="TextAppearance.App.Headline" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/literata_semibold</item>
+        <item name="fontFamily">@font/literata_semibold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Section and dialog titles: "Recently added", "Book found", empty state titles -->
+    <style name="TextAppearance.App.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/literata_semibold</item>
+        <item name="fontFamily">@font/literata_semibold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Book title in lists and cards -->
+    <style name="TextAppearance.App.BookTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/literata_semibold</item>
+        <item name="fontFamily">@font/literata_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Book title under a small cover (grid, "more by author") -->
+    <style name="TextAppearance.App.BookTitle.Small">
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Big numbers on the Home stats card (Roboto Medium). "tnum" = tabular numbers:
+         every digit has the same width, so "14" and "11" line up. -->
+    <style name="TextAppearance.App.Stat" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Body text and values (Roboto) -->
+    <style name="TextAppearance.App.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Labels and captions (Roboto) -->
+    <style name="TextAppearance.App.Label" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Terracotta square behind the heart icon on the Home wishlist row -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="18dp" />
-    <solid android:color="@color/wish_card_tile" />
+    <corners android:radius="12dp" />
+    <solid android:color="@color/tertiary" />
 </shape>

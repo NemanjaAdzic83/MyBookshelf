@@ -11,17 +11,11 @@
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_search">Search</string>
     <string name="nav_library">Library</string>
     <string name="nav_wishlist">Wishlist</string>
     <string name="fab_add_desc">Add a book manually</string>
-    <string name="fab_scan_desc">Scan barcode</string>
 
     <!-- Home -->
-    <string name="home_library_label">Library</string>
-    <string name="home_wishlist_label">Wishlist</string>
-    <string name="book_count_zero">Books: 0</string>
-    <string name="book_count_format">Books: %1$d</string>
     <string name="empty_library">Your library is empty</string>
     <string name="empty_library_sub">Tap + or scan a barcode</string>
 
@@ -34,8 +28,6 @@
     <string name="empty_wishlist_sub">Add books you would like to get</string>
     <string name="badge_wishlist">Wishlist</string>
     <string name="status_library_short">Library</string>
-    <string name="in_library">✅ In library</string>
-    <string name="in_wishlist">📋 On wishlist</string>
 
     <!-- Search -->
     <string name="search_title">Search</string>
@@ -114,7 +106,6 @@
     <string name="toast_updated">Changes saved.</string>
     <string name="toast_book_missing">Book not found.</string>
 
-    <string name="move_to_wishlist">Move to wishlist</string>
     <string name="dialog_move_wishlist_title">Move to wishlist</string>
     <string name="dialog_move_wishlist_message">Move \"%1$s\" back to your wishlist?</string>
 
@@ -136,17 +127,22 @@
     <string name="filter_read">Read</string>
     <string name="filter_unread">Unread</string>
     <string name="empty_filtered_books">No books match this filter</string>
-    <string name="book_count_read_format">Books: %1$d · Read: %2$d</string>
 
     <string name="home_search_hint">Search titles, authors…</string>
     <string name="home_scan_description">Scan barcode</string>
-    <string name="stat_books_in_library">books in library</string>
     <string name="stat_read_label">read</string>
-    <string name="stat_read_format">%1$d read</string>
     <string name="percent_format">%1$d%%</string>
-    <string name="stat_on_wishlist">on wishlist</string>
     <string name="home_recent_title">Recently added</string>
-    <string name="home_see_all">All</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_subtitle">Your library</string>
+    <string name="stat_library">Library</string>
+    <string name="stat_read">Read</string>
+    <string name="stat_wishlist">Wishlist</string>
+    <string name="home_wishlist_suffix">on your wishlist</string>
+    <plurals name="home_wishlist_books">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
     <string name="badge_read">Read</string>
 
     <string name="sort_label">Sort: %1$s</string>
@@ -160,10 +156,7 @@
     <string name="snackbar_bought">\"%1$s\" moved to your library</string>
     <string name="snackbar_undo">Undo</string>
 
-    <string name="chip_in_library">In library</string>
     <string name="chip_on_wishlist">On wishlist</string>
-    <string name="info_author">Author</string>
-    <string name="info_genre">Genre</string>
     <string name="more_by_author">More by %1$s</string>
     <plurals name="more_by_count">
         <item quantity="one">%d book</item>

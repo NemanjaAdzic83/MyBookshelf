@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 
 import com.personallibrary.R;
@@ -68,10 +68,9 @@ public class HomeFragment extends Fragment {
             i.putExtra(BookDetailActivity.EXTRA_BOOK_ID, book.getId());
             startActivity(i);
         });
-        //binding.recyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        int screenWidthDp = getResources().getConfiguration().screenWidthDp;
-        int spanCount = Math.max(3,screenWidthDp / 130);
-        binding.recyclerView.setLayoutManager(new GridLayoutManager(requireContext(),spanCount));
+        // Horizontal carousel: the books sit in one row that scrolls sideways
+        binding.recyclerView.setLayoutManager(
+                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         binding.recyclerView.setAdapter(adapter);
 
         viewModel.getIsLoading().observe(getViewLifecycleOwner(), loading -> {
@@ -94,8 +93,7 @@ public class HomeFragment extends Fragment {
 
         viewModel.getLibraryCount().observe(getViewLifecycleOwner(), c -> updateStats());
         viewModel.getReadCount().observe(getViewLifecycleOwner(), c ->  updateStats());
-        viewModel.getWishlistCount().observe(getViewLifecycleOwner(),
-                c -> binding.tvWishlistCount.setText(String.valueOf(c)));
+        viewModel.getWishlistCount().observe(getViewLifecycleOwner(), this::showWishlistCount);
 
         binding.btnBackupMenu.setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(requireContext(), v);
@@ -174,7 +172,7 @@ public class HomeFragment extends Fragment {
         });
     }
 
-    /** Fills the yellow card: total, read count, percentage and the ring. */
+    /** Fills the progress card: library total, read count, percentage and the ring. */
     private void updateStats() {
         Integer t = viewModel.getLibraryCount().getValue();
         Integer r = viewModel.getReadCount().getValue();
@@ -183,9 +181,18 @@ public class HomeFragment extends Fragment {
         int percent = total == 0 ? 0 : Math.round(read * 100f / total);
 
         binding.tvLibraryCount.setText(String.valueOf(total));
-        binding.tvReadChip.setText(getString(R.string.stat_read_format, read));
+        binding.tvReadCount.setText(String.valueOf(read));
         binding.tvReadPercent.setText(getString(R.string.percent_format, percent));
         binding.progressRead.setProgressCompat(percent, true);
+    }
+
+    /** The wishlist number appears twice: on the progress card and in the wishlist row ("6 books"). */
+    private void showWishlistCount(Integer c) {
+        int count = c == null ? 0 : c;
+        binding.tvWishlistStat.setText(String.valueOf(count));
+        // getQuantityString picks "%d book" or "%d books" from the plurals resource
+        binding.tvWishlistCount.setText(
+                getResources().getQuantityString(R.plurals.home_wishlist_books, count, count));
     }
 
     /** Switches the bottom navigation to another tab (same as tapping it). */

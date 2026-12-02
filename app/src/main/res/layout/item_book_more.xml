@@ -22,11 +22,11 @@
 
     <TextView
         android:id="@+id/tv_title"
+        android:textAppearance="@style/TextAppearance.App.BookTitle.Small"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="@color/text_primary"
-        android:textSize="12sp" />
+        android:textColor="@color/text_primary" />
 </LinearLayout>

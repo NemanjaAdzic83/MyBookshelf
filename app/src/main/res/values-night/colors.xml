@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Paper & Ink color tokens (dark theme) =====
+         Same names as values/colors.xml. Android picks this file when the system is in dark mode.
+         Only the tokens are repeated here: the aliases in values/colors.xml point to tokens,
+         so they follow automatically. -->
+    <color name="background">#15130F</color>
+    <color name="surface">#1E1B17</color>
+    <color name="surface_variant">#2E2A24</color>
+    <color name="outline">#3A342D</color>
+
+    <color name="text_primary">#EDE6DD</color>
+    <color name="text_secondary">#B9AFA3</color>
+
+    <color name="primary">#8CC5CC</color>
+    <color name="on_primary">#0B3238</color>
+    <color name="primary_container">#1D4A52</color>
+    <color name="on_primary_container">#CDEBEE</color>
+
+    <color name="tertiary">#F0A27F</color>
+    <color name="on_tertiary">#4A1E0C</color>
+    <color name="tertiary_container">#3E2318</color>
+    <color name="on_tertiary_container">#FFD9C8</color>
+
+    <color name="error">#F2B8B5</color>
+    <color name="shadow_tint">#66000000</color>
+</resources>
