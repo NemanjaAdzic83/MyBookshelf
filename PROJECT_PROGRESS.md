@@ -1,6 +1,6 @@
 # PROJECT_PROGRESS.md – MyBookshelf
 
-Posljednje ažuriranje: 2026-11-16
+Posljednje ažuriranje: 2026-12-02
 
 ## Završeno
 
@@ -16,14 +16,18 @@ Posljednje ažuriranje: 2026-11-16
 - 4.4 – Gradle wrapper 8.2 (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`), `assembleDebug` prolazi iz terminala
 - **Faza 4 završena** (osim `git push`, čeka odobrenje)
 
+- Analiza koda, prijedlog dizajna i funkcija (2026-12-02); odobrena paleta "Paper & Ink" (mockup)
+- Plan redizajna: `docs/plans/2026-12-02-redesign-paper-ink.md` (faza 5; testovi su sada faza 6, ograničenja faza 7)
+
 ## Trenutni zadatak
 
-Nema – dogovoriti redoslijed faza 5 i 6.
+Faza 5 – Redizajn: čeka odobrenje plana, zatim 5.1 (tokeni boja) na grani `redesign-paper-ink`.
 
 ## Naredni koraci
 
-1. Push na GitHub (kad odobriš)
-2. Dogovoriti redoslijed faza 5 i 6
+1. Odobriti plan redizajna i font Literata (5.3)
+2. 5.1 → 5.11, zadatak po zadatak
+3. Push na GitHub (kad odobriš)
 
 ## Napomene
 
