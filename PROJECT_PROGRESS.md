@@ -8,27 +8,45 @@ Posljednje ažuriranje: 2026-12-02
 - Napravljen `demo-backup.zip` sa 20 knjiga za screenshotove (van repozitorija)
 - Napravljeni `CLAUDE.md`, `PROJECT_PLAN.md`, `PROJECT_PROGRESS.md`
 - 4.1 – Tamne ikonice statusne i navigacione trake (commit `cbc470c`), provjereno na emulatoru
-
 - 4.2 – Screenshotovi u `docs/screenshots/` i sekcija "Screenshots" u README-u (commit `5eb720d`)
-
 - 4.3 – README: nove funkcije, "Known limitations" bez "No backup/export", sekcija "Data and covers", JDK 17 or newer
-
 - 4.4 – Gradle wrapper 8.2 (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`), `assembleDebug` prolazi iz terminala
 - **Faza 4 završena** (osim `git push`, čeka odobrenje)
-
 - Analiza koda, prijedlog dizajna i funkcija (2026-12-02); odobrena paleta "Paper & Ink" (mockup)
 - Plan redizajna: `docs/plans/2026-12-02-redesign-paper-ink.md` (faza 5; testovi su sada faza 6, ograničenja faza 7)
 
+### Faza 5 – Redizajn "Paper & Ink" (grana `redesign-paper-ink`, svaki zadatak provjeren na emulatoru)
+
+| Zadatak | Commit |
+|---|---|
+| Plan redizajna | `ffc038a` Add Paper & Ink redesign plan |
+| 5.1 + 5.2 – tokeni boja, Material 3 tema | `3c5b02b` Switch to Material 3 theme with Paper & Ink color tokens |
+| 5.3 – font Literata za naslove | `56d1424` Add Literata serif font for book titles |
+| 5.4 – tamna tema | `543f45c` Add dark theme |
+| 5.5 + 5.6 – navigacija i Home | `9614c0e` Redesign floating navigation and Home screen |
+| 5.7 – Library i Wishlist | `71daa77` Redesign Library and Wishlist screens |
+| 5.8 – detalji knjige | `79343ae` Redesign book detail screen |
+| 5.9 – Add/Edit, pretraga, skeniranje | `0d71da7` Restyle add/edit, search and scan dialogs |
+| 5.10 – čišćenje (grupa A) i dokumentacija | (ovaj commit) Clean up old colors and update docs for redesign |
+
+Odluke u 5.10: brišu se samo ostaci redizajna (grupa A); resursi nekorišteni i prije redizajna (grupa B)
+idu u zadatak 5.13. Ikonica aplikacije ostaje PNG ilustracija; pozadina adaptivne ikone je papir `#FAF7F2`.
+
 ## Trenutni zadatak
 
-Faza 5 – Redizajn: čeka odobrenje plana, zatim 5.1 (tokeni boja) na grani `redesign-paper-ink`.
+Faza 5 – završni koraci na grani `redesign-paper-ink`: commit za 5.10.
 
 ## Naredni koraci
 
-1. Odobriti plan redizajna i font Literata (5.3)
-2. 5.1 → 5.11, zadatak po zadatak
-3. Push na GitHub (kad odobriš)
+1. 5.12 – novi screenshotovi (korisnik ih pravi na emulatoru), zatim ažurirati README
+2. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
+3. 5.13 – čišćenje resursa nekorištenih i prije redizajna (grupa B)
+4. Merge `redesign-paper-ink` → `main` i `git push` – samo uz izričito odobrenje
+5. Faza 6 – testovi
 
 ## Napomene
 
 - Naslovnice u screenshotovima ostaju; u README-u se navodi izvor (Open Library) i da prava pripadaju izdavačima.
+- Screenshotovi u `docs/screenshots/` trenutno prikazuju stari dizajn (prije faze 5).
+- Pomoćna skripta za nalaženje nekorištenih resursa nije u repozitoriju (bila je privremena); logika:
+  za svaki resurs tražiti `R.tip.ime` u Javi, `@tip/ime` u XML-u i `ImeLayoutaBinding` za layoute.

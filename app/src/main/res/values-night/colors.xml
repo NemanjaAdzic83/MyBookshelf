@@ -2,8 +2,8 @@
 <resources>
     <!-- ===== Paper & Ink color tokens (dark theme) =====
          Same names as values/colors.xml. Android picks this file when the system is in dark mode.
-         Only the tokens are repeated here: the legacy aliases in values/colors.xml point to
-         tokens, so they follow automatically. -->
+         Only the tokens are repeated here: the aliases in values/colors.xml point to tokens,
+         so they follow automatically. -->
     <color name="background">#15130F</color>
     <color name="surface">#1E1B17</color>
     <color name="surface_variant">#2E2A24</color>
@@ -24,8 +24,4 @@
 
     <color name="error">#F2B8B5</color>
     <color name="shadow_tint">#66000000</color>
-
-    <!-- Legacy header gradient (removed in tasks 5.6–5.8) -->
-    <color name="header_gradient_start">#2E2A24</color>
-    <color name="header_gradient_end">#1D4A52</color>
 </resources>

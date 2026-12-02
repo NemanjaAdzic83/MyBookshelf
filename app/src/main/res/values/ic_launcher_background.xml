@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#1A237E</color>
+    <!-- Paper color, the same as the background of the illustrated icon (ic_launcher_foreground.png).
+         Fixed hex on purpose: the launcher icon does not follow the app's dark theme. -->
+    <color name="ic_launcher_background">#FAF7F2</color>
 </resources>

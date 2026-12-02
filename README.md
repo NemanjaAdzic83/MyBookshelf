@@ -21,10 +21,22 @@ add them by scanning the barcode, and browse your collection by author or genre.
   </tr>
 </table>
 
+## Design
+
+The app uses a calm "Paper & Ink" look: warm paper background, ink-colored text, one deep teal accent for
+actions and terracotta only for the wishlist. Book titles are set in the serif font
+[Literata](https://fonts.google.com/specimen/Literata); everything else uses the system font.
+A **dark theme** follows the system setting automatically.
+
+All colors are defined once as semantic tokens (`primary`, `surface`, `text_secondary`…) in
+`res/values/colors.xml`, with dark values of the same names in `res/values-night/colors.xml`.
+
 ## Features
 
+- **Light and dark theme** – follows the system setting
 - **Library and wishlist** – two separate lists; one tap on **Bought** moves a book from the wishlist to the library
-- **Home dashboard** – number of books, percentage read, wishlist count and recently added books
+- **Home dashboard** – reading progress ring, number of books, read and wishlist counts,
+  and a carousel of recently added books
 - **Barcode / QR scanning** – scan an ISBN and the title, author, publisher and cover are filled in automatically
 - **Two lookup sources** – Google Books first, Open Library as an automatic fallback (no API key required)
 - **Manual entry** – for books no database knows; optional cover picked from the gallery.
@@ -43,7 +55,7 @@ add them by scanning the barcode, and browse your collection by author or genre.
 
 ## Tech stack
 
-Java · AndroidX · MVVM (ViewModel + LiveData) · Room · ViewBinding · ConstraintLayout · Material Components ·
+Java · AndroidX · MVVM (ViewModel + LiveData) · Room · ViewBinding · ConstraintLayout · Material 3 (Material Components) ·
 Glide · OkHttp · ZXing (`zxing-android-embedded`)
 
 - `minSdk 24`, `targetSdk 34`
@@ -84,6 +96,8 @@ See `local.properties.example`.
 Book data and cover images come from [Google Books](https://books.google.com) and
 [Open Library](https://openlibrary.org). The covers shown in the screenshots were loaded from Open Library;
 all rights to cover artwork belong to their respective publishers and artists.
+
+The Literata font is licensed under the [SIL Open Font License 1.1](app/src/main/assets/licenses/literata_OFL.txt).
 
 ## License
 

@@ -50,21 +50,4 @@ public final class CoverLoader {
                 .fitCenter()              // use the same scale type as in your old load() method
                 .into(target);
     }
-
-    /**
-     * For large background areas (e.g. behind the cover on the detail screen): same colour as the
-     * generated cover of this book, but without the title text.
-     */
-    public static void loadBackground(ImageView target, String path, String title) {
-        String model = (path == null || path.isEmpty()) ? null : path;
-        Drawable generated = new CoverDrawable(title,
-                target.getResources().getDisplayMetrics().density, false);
-        Glide.with(target)
-                .load(model)
-                .placeholder(generated)
-                .fallback(generated)
-                .error(generated)
-                .centerCrop()
-                .into(target);
-    }
 }

@@ -36,7 +36,7 @@ Faze 4 i dalje su **prijedlog** – redoslijed i obim treba potvrditi prije poč
 | 4.3 | Ažurirati `README.md`: screenshotovi, nove funkcije (backup, pročitano, sortiranje, izdavač/serija), izvor podataka i naslovnica (Open Library, Google Books), ukloniti zastarjelu stavku "No backup/export" | README na GitHubu prikazuje slike i tačan opis |
 | 4.4 | Dodati Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) za Gradle 8.2 | `./gradlew assembleDebug` radi iz terminala na čistom klonu |
 
-## Faza 5 – Redizajn "Paper & Ink" (dogovoreno, sljedeće)
+## Faza 5 – Redizajn "Paper & Ink" (5.1–5.10 urađeno na grani `redesign-paper-ink`)
 
 Detaljan plan: `docs/plans/2026-12-02-redesign-paper-ink.md`. Mockup: https://claude.ai/artifact/Dj6K4HStyp8yCYm9gjSv3p
 
@@ -53,6 +53,8 @@ Detaljan plan: `docs/plans/2026-12-02-redesign-paper-ink.md`. Mockup: https://cl
 | 5.9 | Add/Edit, pretraga, dijalozi skeniranja, skener | Svi tokovi dodavanja rade u obje teme |
 | 5.10 | Čišćenje starih boja/drawable-a, ikonica app-a, dokumentacija | Nema nekorištenih resursa, README ažuran |
 | 5.11 | (opciono) Animacija "pročitano" i bolja prazna stanja | Animacija ne blokira akciju |
+| 5.12 | Novi screenshotovi za README (stari prikazuju dizajn prije redizajna) | README prikazuje Paper & Ink, svijetlu i tamnu temu |
+| 5.13 | Obrisati resurse nekorištene i prije redizajna: `ic_delete`, `bg_bottom_nav`, `bg_cover_bottom_fade`, `bg_detail_sheet_top`, `color/nav_item_color` (+ aliasi `accent`, `nav_unselected`), boja `black`, 10 starih stringova, nekorištene dimenzije u `dimens.xml` | Skripta za nekorištene resurse ne nalazi ništa, build prolazi |
 
 ## Faza 6 – Testovi (prijedlog)
 
@@ -78,4 +80,5 @@ pozajmljene knjige, bilješke/citati. Promjene šeme spojiti u jednu migraciju v
 
 Ideje za kasnije, kad budeš htio da učiš nove tehnologije na postojećem projektu:
 postepeni prelazak na Kotlin, Coroutines/Flow umjesto `ExecutorService` + `Callback`,
-Retrofit umjesto ručnog OkHttp parsiranja, Hilt za dependency injection, tamna tema.
+Retrofit umjesto ručnog OkHttp parsiranja, Hilt za dependency injection.
+(Tamna tema je urađena u fazi 5.)

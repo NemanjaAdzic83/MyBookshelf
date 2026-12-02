@@ -29,36 +29,11 @@
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
 
-    <!-- ===== Legacy names (temporary aliases) =====
-         Old layouts still use these names. Each one now points to a token, so the whole app
-         switches to the new palette at once. They are removed screen by screen (task 5.10). -->
-    <color name="primary_dark">@color/text_primary</color>
-    <color name="primary_variant">@color/primary</color>
-    <color name="primary_light">@color/surface_variant</color>
-    <color name="accent">@color/primary_container</color>
-    <color name="on_accent">@color/on_primary_container</color>
-    <color name="text_hint">@color/text_secondary</color>
-    <color name="library_color">@color/primary</color>
-    <color name="library_bg">@color/primary_container</color>
-    <color name="wishlist_color">@color/on_tertiary_container</color>
-    <color name="wishlist_bg">@color/tertiary_container</color>
-    <color name="success_color">@color/primary</color>
-    <color name="success_bg">@color/primary_container</color>
-    <color name="divider">@color/outline</color>
+    <!-- Placeholder blocks shown while lists load (shimmer_*.xml) -->
     <color name="shimmer_base">@color/surface_variant</color>
+
+    <!-- Legacy aliases, still used by color/nav_item_color.xml (an old, unused selector that is
+         left for a later cleanup together with the other resources unused before the redesign) -->
+    <color name="accent">@color/primary_container</color>
     <color name="nav_unselected">@color/text_secondary</color>
-
-    <!-- Legacy dark header gradient with white text (removed in tasks 5.6–5.8).
-         Own colors, because text_primary turns light in the dark theme. -->
-    <color name="header_gradient_start">#1F1B16</color>
-    <color name="header_gradient_end">#23565F</color>
-
-    <!-- Home dashboard (legacy, replaced in task 5.6) -->
-    <color name="stat_ring_track">#33000000</color>
-    <color name="stat_chip_bg">@color/surface</color>
-    <color name="wish_card_bg">@color/tertiary_container</color>
-    <color name="wish_card_tile">@color/tertiary</color>
-    <color name="wish_card_text">@color/on_tertiary_container</color>
-    <color name="header_search_bg">#26FFFFFF</color>
-    <color name="header_search_hint">#B3FFFFFF</color>
 </resources>
