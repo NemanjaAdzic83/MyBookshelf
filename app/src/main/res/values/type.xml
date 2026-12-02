@@ -36,6 +36,16 @@
         <item name="android:textSize">13sp</item>
     </style>
 
+    <!-- Big numbers on the Home stats card (Roboto Medium). "tnum" = tabular numbers:
+         every digit has the same width, so "14" and "11" line up. -->
+    <style name="TextAppearance.App.Stat" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
     <!-- Body text and values (Roboto) -->
     <style name="TextAppearance.App.Body" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:textSize">16sp</item>

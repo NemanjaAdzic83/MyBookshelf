@@ -28,8 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Floating, pill-shaped bottom navigation. The selected item is a yellow pill that shows
- * icon + label; the other items show only their icon.
+ * Floating, pill-shaped bottom navigation on a light surface. The selected item is a light teal
+ * pill (primary_container) that shows icon + label; the other items show only their icon.
  *
  * Why a custom view: Material's BottomNavigationView cannot put the label next to the icon
  * inside a pill. This class keeps the same small API (setSelectedItemId, getSelectedItemId,
@@ -42,7 +42,7 @@ public class PillNavigationView extends LinearLayout {
     public interface OnItemSelectedListener { void onItemSelected(int itemId); }
 
     // The selected item gets more room because it also shows its label.
-    private static final float WEIGHT_SELECTED = 1.7f;
+    private static final float WEIGHT_SELECTED = 2f;
     private static final float WEIGHT_NORMAL = 1f;
 
     private static final class Item {
@@ -68,7 +68,7 @@ public class PillNavigationView extends LinearLayout {
         super(context, attrs, defStyleAttr);
         setOrientation(HORIZONTAL);
         setGravity(android.view.Gravity.CENTER_VERTICAL);
-        int pad = dp(6);
+        int pad = dp(8);     // 8 + 48dp item + 8 = 64dp bar
         setPadding(pad, pad, pad, pad);
         setBackgroundResource(R.drawable.bg_pill_nav);
 
@@ -129,8 +129,9 @@ public class PillNavigationView extends LinearLayout {
 
         TextView label = new TextView(getContext());
         label.setText(mi.getTitle());
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        label.setTypeface(label.getTypeface(), Typeface.BOLD);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        // Roboto Medium: the app uses only two weights (regular and medium), never bold
+        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
         LayoutParams labelParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
@@ -161,12 +162,12 @@ public class PillNavigationView extends LinearLayout {
     }
 
     private void applyState(Item it, boolean selected) {
-        int dark = ContextCompat.getColor(getContext(), R.color.primary_dark);
-        int muted = ContextCompat.getColor(getContext(), R.color.nav_unselected);
+        int onPill = ContextCompat.getColor(getContext(), R.color.on_primary_container);
+        int muted = ContextCompat.getColor(getContext(), R.color.text_secondary);
 
         it.label.setVisibility(selected ? View.VISIBLE : View.GONE);
-        it.label.setTextColor(dark);
-        it.icon.setImageTintList(ColorStateList.valueOf(selected ? dark : muted));
+        it.label.setTextColor(onPill);
+        it.icon.setImageTintList(ColorStateList.valueOf(selected ? onPill : muted));
 
         LayoutParams lp = (LayoutParams) it.root.getLayoutParams();
         lp.weight = selected ? WEIGHT_SELECTED : WEIGHT_NORMAL;

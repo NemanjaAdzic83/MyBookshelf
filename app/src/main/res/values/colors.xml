@@ -46,8 +46,7 @@
     <color name="success_bg">@color/primary_container</color>
     <color name="divider">@color/outline</color>
     <color name="shimmer_base">@color/surface_variant</color>
-    <!-- Temporary: the navigation pill is still teal (primary) until task 5.5 -->
-    <color name="nav_unselected">@color/primary_container</color>
+    <color name="nav_unselected">@color/text_secondary</color>
 
     <!-- Legacy dark header gradient with white text (removed in tasks 5.6–5.8).
          Own colors, because text_primary turns light in the dark theme. -->
