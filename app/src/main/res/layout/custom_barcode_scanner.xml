@@ -16,8 +16,10 @@
         android:id="@+id/zxing_viewfinder_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:zxing_viewfinder_laser="#FFFFB300"
-        app:zxing_viewfinder_mask="#661A237E" />
+        app:zxing_viewfinder_laser="#FF8CC5CC"
+        app:zxing_viewfinder_mask="#99000000" />
+    <!-- Fixed colors on purpose: the scanner is always dark (camera preview), whatever the app theme.
+         Laser = light teal (primary of the dark palette), mask = neutral black, not tinted. -->
 
     <TextView
         android:id="@+id/zxing_status_view"

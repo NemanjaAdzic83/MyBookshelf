@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Scan: ISBN not found in Google Books or Open Library. Main action = enter manually. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog_card"
-    android:padding="28dp">
+    android:padding="24dp">
 
     <TextView
         android:id="@+id/tv_icon"
@@ -13,20 +14,19 @@
         android:background="@drawable/bg_empty_circle"
         android:gravity="center"
         android:text="&#x1F50D;"
-        android:textSize="36sp"
+        android:textSize="32sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- [ISPRAVKA L16] "pronadjena" -> "pronađena", "rucno" -> "ručno" ... sada u strings.xml -->
     <TextView
         android:id="@+id/tv_title"
-        android:textAppearance="@style/TextAppearance.App.Title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="@string/dlg_not_found_title"
+        android:textAppearance="@style/TextAppearance.App.Title"
         android:textColor="@color/text_primary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -39,8 +39,8 @@
         android:layout_marginTop="8dp"
         android:gravity="center"
         android:text="@string/dlg_not_found_message"
+        android:textAppearance="@style/TextAppearance.App.Body"
         android:textColor="@color/text_secondary"
-        android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_title" />
@@ -52,8 +52,8 @@
         android:layout_marginTop="8dp"
         android:fontFamily="monospace"
         android:gravity="center"
-        android:textColor="@color/text_hint"
-        android:textSize="12sp"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_message" />
@@ -61,25 +61,28 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_manual_add"
         android:layout_width="0dp"
-        android:layout_height="50dp"
+        android:layout_height="52dp"
         android:layout_marginTop="24dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         android:text="@string/enter_data_manually"
-        android:textSize="14sp"
+        android:textColor="@color/on_primary"
+        android:textSize="16sp"
         app:backgroundTint="@color/primary"
-        app:cornerRadius="12dp"
+        app:cornerRadius="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_scanned_isbn" />
 
-    <!-- NOVO: otvara web pretragu sa skeniranim ISBN-om, da se naslov i autor brzo pronađu -->
+    <!-- Opens a web search for the scanned ISBN, so title and author can be found quickly -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_search_web"
         style="@style/Widget.App.Button.Outlined"
         android:layout_width="0dp"
-        android:layout_height="46dp"
+        android:layout_height="52dp"
         android:layout_marginTop="8dp"
         android:text="@string/search_on_web"
-        app:cornerRadius="12dp"
+        android:textSize="16sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btn_manual_add" />
@@ -88,10 +91,10 @@
         android:id="@+id/btn_close"
         style="@style/Widget.App.Button.Outlined"
         android:layout_width="0dp"
-        android:layout_height="46dp"
+        android:layout_height="52dp"
         android:layout_marginTop="8dp"
         android:text="@string/retry"
-        app:cornerRadius="12dp"
+        android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

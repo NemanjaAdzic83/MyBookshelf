@@ -102,6 +102,8 @@ public class AddBookActivity extends AppCompatActivity {
             chip.setCheckedIconVisible(false);
             chip.setChipBackgroundColor(ContextCompat.getColorStateList(this, R.color.chip_background_selector));
             chip.setTextColor(ContextCompat.getColorStateList(this, R.color.chip_text_selector));
+            chip.setChipStrokeColor(ContextCompat.getColorStateList(this, R.color.chip_stroke_selector));
+            chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);   // 1dp
             chip.setChecked(genre.equals(selected));
             chip.setOnCheckedChangeListener((btn, checked) -> {
                 if (checked) viewModel.setGenre(genre);

@@ -10,6 +10,10 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.TextView;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
+
 import com.personallibrary.R;
 import com.personallibrary.databinding.DialogScanErrorBinding;
 import com.personallibrary.databinding.DialogScanNotFoundBinding;
@@ -63,12 +67,12 @@ public final class ScanResultDialog {
             b.groupNewActions.setVisibility(View.GONE);
             b.groupExistingActions.setVisibility(View.VISIBLE);
             if (existing.isInWishlist()) {
-                b.tvStatus.setText(R.string.scan_status_wishlist);
-                b.tvStatus.setBackgroundResource(R.drawable.bg_status_wishlist);
+                setStatus(b.tvStatus, R.string.scan_status_wishlist,
+                        R.color.tertiary_container, R.color.on_tertiary_container);
                 b.btnViewBook.setText(R.string.scan_view_in_wishlist);
             } else {
-                b.tvStatus.setText(R.string.scan_status_library);
-                b.tvStatus.setBackgroundResource(R.drawable.bg_status_library);
+                setStatus(b.tvStatus, R.string.scan_status_library,
+                        R.color.primary_container, R.color.on_primary_container);
                 b.btnViewBook.setText(R.string.scan_view_in_library);
             }
             b.btnViewBook.setOnClickListener(v -> {
@@ -77,8 +81,9 @@ public final class ScanResultDialog {
         } else {
             b.groupNewActions.setVisibility(View.VISIBLE);
             b.groupExistingActions.setVisibility(View.GONE);
-            b.tvStatus.setText(R.string.scan_status_new);
-            b.tvStatus.setBackgroundResource(R.drawable.bg_status_new);
+            // A new book is neutral (gray pill): teal and terracotta mean "already in library / wishlist"
+            setStatus(b.tvStatus, R.string.scan_status_new,
+                    R.color.surface_variant, R.color.text_primary);
             b.btnAddWishlist.setOnClickListener(v -> {
                 actionTaken.set(true); d.dismiss(); l.onAddToWishlist(info);
             });
@@ -89,6 +94,15 @@ public final class ScanResultDialog {
 
         b.btnClose.setOnClickListener(v -> d.dismiss());
         return show(d, l, actionTaken);
+    }
+
+    /** Status pill under the book: text plus the pill's fill and text colors (the bg_pill shape is in the layout). */
+    private static void setStatus(TextView view, @StringRes int text,
+                                  @ColorRes int background, @ColorRes int textColor) {
+        Context ctx = view.getContext();
+        view.setText(text);
+        view.setBackgroundTintList(ContextCompat.getColorStateList(ctx, background));
+        view.setTextColor(ContextCompat.getColor(ctx, textColor));
     }
 
     public static Dialog showNotFound(Context ctx, String isbn, ScanResultListener l) {

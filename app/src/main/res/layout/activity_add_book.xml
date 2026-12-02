@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Add / edit book (Paper & Ink): flat header on paper, form split into cards,
+     two save buttons at the bottom (filled = library, tonal = wishlist). -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <!-- Zaglavlo -->
+    <!-- Header -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_toolbar_gradient"
-        android:paddingStart="8dp"
+        android:paddingStart="4dp"
         android:paddingTop="8dp"
         android:paddingEnd="16dp"
         android:paddingBottom="8dp"
@@ -19,7 +20,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <!-- [ISPRAVKA L11] ic_arrow_back (bijela) umjesto crnog ic_chevron_right sa scaleX=-1 -->
         <ImageView
             android:id="@+id/btn_back"
             android:layout_width="48dp"
@@ -30,15 +30,17 @@
             android:src="@drawable/ic_arrow_back"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/text_primary" />
 
         <TextView
             android:id="@+id/tv_header_title"
-            android:textAppearance="@style/TextAppearance.App.Title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
             android:text="@string/add_book_title"
-            android:textColor="@color/white"
+            android:textAppearance="@style/TextAppearance.App.Title"
+            android:textColor="@color/text_primary"
             app:layout_constraintBottom_toBottomOf="@id/btn_back"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/btn_back"
@@ -49,6 +51,7 @@
         android:id="@+id/scroll_view"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:fillViewport="true"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -58,16 +61,21 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="20dp">
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
 
-            <!-- Kartica 1: naslovnica -->
+            <!-- Card 1: cover -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_cover"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:outlineAmbientShadowColor="@color/shadow_tint"
+                android:outlineSpotShadowColor="@color/shadow_tint"
                 app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
@@ -75,13 +83,16 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="20dp">
+                    android:padding="24dp">
 
+                    <!-- 112x168dp = 2:3 -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/cover_card"
-                        android:layout_width="110dp"
-                        android:layout_height="154dp"
-                        app:cardCornerRadius="10dp"
+                        android:layout_width="112dp"
+                        android:layout_height="168dp"
+                        android:outlineAmbientShadowColor="@color/shadow_tint"
+                        android:outlineSpotShadowColor="@color/shadow_tint"
+                        app:cardCornerRadius="8dp"
                         app:cardElevation="6dp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -95,7 +106,7 @@
                             android:scaleType="centerCrop"
                             android:src="@drawable/ic_book_placeholder" />
 
-                        <!-- [ISPRAVKA] id preimenovan tv_cover_hint -> layout_cover_hint (to nije TextView) -->
+                        <!-- Dark layer over the cover image: fixed colors, the image looks the same in both themes -->
                         <androidx.constraintlayout.widget.ConstraintLayout
                             android:id="@+id/layout_cover_hint"
                             android:layout_width="match_parent"
@@ -121,7 +132,7 @@
                                 android:layout_marginTop="4dp"
                                 android:text="@string/cover_hint"
                                 android:textColor="@color/white"
-                                android:textSize="11sp"
+                                android:textSize="13sp"
                                 app:layout_constraintBottom_toBottomOf="parent"
                                 app:layout_constraintEnd_toEndOf="parent"
                                 app:layout_constraintStart_toStartOf="parent"
@@ -129,16 +140,15 @@
                         </androidx.constraintlayout.widget.ConstraintLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Dva dugmeta u "packed" lancu: kada je btn_remove_cover GONE, btn_pick_cover je centriran -->
+                    <!-- Two buttons in a "packed" chain: when btn_remove_cover is GONE, btn_pick_cover is centered -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_pick_cover"
                         style="@style/Widget.App.Button.Outlined"
                         android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="14dp"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="16dp"
                         android:text="@string/pick_cover"
-                        android:textSize="12sp"
-                        app:cornerRadius="22dp"
+                        android:textSize="13sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@id/btn_remove_cover"
                         app:layout_constraintHorizontal_chainStyle="packed"
@@ -149,11 +159,13 @@
                         android:id="@+id/btn_remove_cover"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="44dp"
+                        android:layout_height="48dp"
                         android:layout_marginStart="8dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:text="@string/remove_cover"
                         android:textColor="@color/error"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:visibility="gone"
                         app:icon="@drawable/ic_clear"
                         app:iconGravity="textStart"
@@ -166,15 +178,17 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Kartica 2: podaci o knjizi -->
+            <!-- Card 2: book info -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_info"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:outlineAmbientShadowColor="@color/shadow_tint"
+                android:outlineSpotShadowColor="@color/shadow_tint"
                 app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/card_cover">
@@ -188,21 +202,25 @@
                         android:id="@+id/tv_section_info"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
                         android:text="@string/add_book_section_info"
                         android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
+                        android:textSize="13sp"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
-                    <!-- [ISPRAVKA L21] id-jevi na TextInputLayout-ima: greška se prikazuje na njima -->
+                    <!-- ids on the TextInputLayouts: validation errors are shown on them -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/til_title"
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="16dp"
                         android:hint="@string/book_title_hint"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/tv_section_info">
@@ -222,6 +240,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:hint="@string/author_first_hint"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/til_title">
@@ -241,6 +263,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:hint="@string/author_last_hint"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -256,15 +282,17 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Card: optional details (publisher, series, purchase date) -->
+            <!-- Card 3: optional details (publisher, series, purchase date) -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_details"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:outlineAmbientShadowColor="@color/shadow_tint"
+                android:outlineSpotShadowColor="@color/shadow_tint"
                 app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/card_info">
@@ -278,10 +306,10 @@
                         android:id="@+id/tv_section_details"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
                         android:text="@string/add_book_section_details"
                         android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
+                        android:textSize="13sp"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -290,8 +318,12 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="16dp"
                         android:hint="@string/publisher_hint"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/tv_section_details">
@@ -311,6 +343,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:hint="@string/series_hint"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/til_publisher">
@@ -331,6 +367,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:hint="@string/purchase_date_hint"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
                         app:endIconDrawable="@drawable/ic_calendar"
                         app:endIconMode="custom"
                         app:layout_constraintBottom_toBottomOf="parent"
@@ -349,15 +389,17 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Kartica 3: žanr -->
+            <!-- Card 4: genre -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_genre"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:outlineAmbientShadowColor="@color/shadow_tint"
+                android:outlineSpotShadowColor="@color/shadow_tint"
                 app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/card_details">
@@ -371,10 +413,10 @@
                         android:id="@+id/tv_section_genre"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
                         android:text="@string/add_book_section_genre"
                         android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
+                        android:textSize="13sp"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -392,34 +434,44 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.cardview.widget.CardView>
 
+            <!-- Filled primary button: the main action -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_save_library"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_marginTop="20dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/add_to_library"
-                android:textSize="15sp"
+                android:textColor="@color/on_primary"
+                android:textSize="16sp"
                 app:backgroundTint="@color/primary"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 app:icon="@drawable/ic_library"
                 app:iconGravity="textStart"
                 app:iconPadding="8dp"
+                app:iconTint="@color/on_primary"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/card_genre" />
 
+            <!-- Tonal (light terracotta) button: secondary action -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_save_wishlist"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
+                android:layout_height="52dp"
                 android:layout_marginTop="12dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/add_to_wishlist"
-                android:textSize="15sp"
-                app:backgroundTint="@color/wishlist_color"
-                app:cornerRadius="14dp"
+                android:textColor="@color/on_tertiary_container"
+                android:textSize="16sp"
+                app:backgroundTint="@color/tertiary_container"
+                app:cornerRadius="16dp"
                 app:icon="@drawable/ic_wishlist"
                 app:iconGravity="textStart"
                 app:iconPadding="8dp"
+                app:iconTint="@color/on_tertiary_container"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
