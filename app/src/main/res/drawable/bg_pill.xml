@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generic pill shape. The color comes from android:backgroundTint on the view, so one drawable
+     serves every small badge (book counts, genre, wishlist label). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <solid android:color="@color/white" />
+</shape>

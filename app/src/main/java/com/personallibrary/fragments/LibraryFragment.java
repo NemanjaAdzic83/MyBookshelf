@@ -156,11 +156,13 @@ public class LibraryFragment extends Fragment {
         chip.setText(text);
         chip.setCheckable(true);
         chip.setCheckedIconVisible(false);
+        // Colors come from state selectors: each one has a "checked" and a default color
         chip.setChipBackgroundColor(ContextCompat.getColorStateList(requireContext(), R.color.chip_filter_background_selector));
         chip.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.chip_text_selector));
-        chip.setChipStrokeColorResource(R.color.primary);
-        chip.setChipStrokeWidth(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1.5f,
+        chip.setChipStrokeColor(ContextCompat.getColorStateList(requireContext(), R.color.chip_stroke_selector));
+        chip.setChipStrokeWidth(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1f,
                 getResources().getDisplayMetrics()));
+        chip.setTextSize(13);   // sp, the Label size of the type scale
         chip.setChecked(selected);
         chip.setOnClickListener(onClick);
         return chip;
