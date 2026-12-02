@@ -2,9 +2,6 @@ package com.personallibrary.activities;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.RenderEffect;
-import android.graphics.Shader;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Menu;
@@ -58,18 +55,7 @@ public class BookDetailActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayShowTitleEnabled(false);   // the title is drawn by CollapsingToolbarLayout
         }
         binding.toolbar.setNavigationOnClickListener(v -> finish());
-        // White three-dot icon (the default one is dark and invisible on the dark header)
-        binding.toolbar.setOverflowIcon(ContextCompat.getDrawable(this, R.drawable.ic_more_vert));
-
-        // Blurred background behind the cover. RenderEffect exists from Android 12 (API 31);
-        // on older phones the background is simply the dimmed cover. The view is scaled up a bit
-        // so the blurred edges are not visible.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            binding.ivCoverBg.setRenderEffect(
-                    RenderEffect.createBlurEffect(40f, 40f, Shader.TileMode.CLAMP));
-            binding.ivCoverBg.setScaleX(1.3f);
-            binding.ivCoverBg.setScaleY(1.3f);
-        }
+        // The three-dot icon uses the theme's default (dark on paper, light in the dark theme)
 
         moreAdapter = new MoreByAuthorAdapter(other -> {
             Intent i = new Intent(this, BookDetailActivity.class);
@@ -117,19 +103,17 @@ public class BookDetailActivity extends AppCompatActivity {
         binding.tvTitle.setText(book.getTitle());
         binding.tvAuthor.setText(book.getFullAuthorName());
 
+        // Status chip only for wishlist books: a library book is the normal case, so no
+        // "In library" chip (its colors are set in the layout)
+        binding.tvStatus.setVisibility(book.isInWishlist() ? View.VISIBLE : View.GONE);
+
         if (book.isInWishlist()) {
-            binding.tvStatus.setText(R.string.chip_on_wishlist);
-            binding.tvStatus.setBackgroundResource(R.drawable.bg_status_wishlist);
-            binding.tvStatus.setTextColor(ContextCompat.getColor(this, R.color.wishlist_color));
             binding.btnMoveToLibrary.setVisibility(View.VISIBLE);
             binding.btnMoveToWishlist.setVisibility(View.GONE);
             binding.btnMarkRead.setVisibility(View.GONE);
             binding.ivReadStamp.setVisibility(View.GONE);
             binding.tvReadChip.setVisibility(View.GONE);
         } else {
-            binding.tvStatus.setText(R.string.chip_in_library);
-            binding.tvStatus.setBackgroundResource(R.drawable.bg_status_library);
-            binding.tvStatus.setTextColor(ContextCompat.getColor(this, R.color.library_color));
             binding.btnMoveToLibrary.setVisibility(View.GONE);
             binding.btnMoveToWishlist.setVisibility(View.VISIBLE);
             binding.btnMarkRead.setVisibility(View.VISIBLE);
@@ -145,9 +129,8 @@ public class BookDetailActivity extends AppCompatActivity {
             binding.tvGenreBadge.setVisibility(View.GONE);
         }
 
+        // Author and genre are already shown under the title, so the table starts with the publisher
         binding.infoContainer.removeAllViews();
-        addInfoRow(getString(R.string.info_author), book.getFullAuthorName());
-        if (book.hasGenre()) addInfoRow(getString(R.string.info_genre), book.getGenre());
         if (!TextUtils.isEmpty(book.getPublisher()))
             addInfoRow(getString(R.string.info_publisher), book.getPublisher());
         if (!TextUtils.isEmpty(book.getSeries()))
@@ -163,7 +146,6 @@ public class BookDetailActivity extends AppCompatActivity {
         }
 
         CoverLoader.load(binding.ivCover, book.getCoverImagePath(), book.getTitle());
-        CoverLoader.loadBackground(binding.ivCoverBg, book.getCoverImagePath(), book.getTitle());
 
         binding.btnMoveToLibrary.setOnClickListener(v ->
                 new AlertDialog.Builder(this)
