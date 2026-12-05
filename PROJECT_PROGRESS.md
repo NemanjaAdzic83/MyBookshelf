@@ -37,15 +37,41 @@ Odluke u 5.10: brišu se samo ostaci redizajna (grupa A); resursi nekorišteni i
 idu u zadatak 5.13. Ikonica aplikacije ostaje PNG ilustracija; pozadina adaptivne ikone je papir `#FAF7F2`.
 Poslije 5.13 u projektu nema nijednog nekorištenog drawable-a, layouta, boje, stringa ni dimenzije.
 
+Faza 5 završena i pushovana (`bc32bd4`); 5.11 ostaje opciono.
+
+### Faza 6.1 – Unit testovi za čistu logiku (počelo 2026-12-05, na `main`; 6.1.1–6.1.2 commitovano, nije pushovano)
+
+Odobreni plan (korak po korak, stati poslije svakog):
+
+| Korak | Šta | Stanje |
+|---|---|---|
+| 6.1.1 | `testImplementation 'junit:junit:4.13.2'` + `GenreConstantsTest` (3 testa, čuva redoslijed žanrova zbog migracije) | ✅ korisnik vidio i test koji pada |
+| 6.1.2 | `normalizeForSearch` premješten iz `BookRepository` u novu `utils/BookMatcher` + `BookMatcherTest` (5 testova) | ✅ pretraga provjerena na emulatoru |
+| 6.1.3 | `models/BookTest` – `getFullAuthorName()` i `getAuthorLastFirst()` | ⏳ **piše korisnik** (zadatak dat) |
+| 6.1.4 | ISBN: `GoogleBooksApiClient.alternateForm()` i `ScannerViewModel.extractIsbn()` | – |
+| 6.1.5 | TDD: provjera duplikata u `BookMatcher`, koriste je `BookRepository` i `BackupManager` (sada dupla privatna logika) | – |
+| 6.1.6 | Dokumentacija (`CLAUDE.md` sekcija "Testovi", progress), commitovi | – |
+
+Odluka u 6.1.2: `BookRepository` se ne može učitati u JVM testu (`static Handler(Looper.getMainLooper())`
+→ "Method ... not mocked"). Izabrana opcija A: čistu logiku izdvojiti u klasu bez Android zavisnosti.
+Odbijeno: `unitTests.returnDefaultValues = true` (krije probleme) i Robolectric (prevelika zavisnost).
+
+Commitovi: "Add JUnit and GenreConstants unit tests" (6.1.1), "Extract search normalization into BookMatcher with tests" (6.1.2). Ostali testovi i dokumentacija u sljedećim commitovima.
+Stanje: 8 testova zeleno, `assembleDebug` prolazi.
+
 ## Trenutni zadatak
 
-Faza 5 završena (5.11 ostaje opciono). Sljedeći izbor: 5.11 ili faza 6.
+**6.1.3** – korisnik piše `app/src/test/java/com/personallibrary/models/BookTest.java`:
+4 slučaja × 2 metode (ime+prezime; ime `null`; ime `""`; oba `null`), plus opcioni izazov
+"ime postoji, prezime `null`" – ako padne, ne mijenjati `Book.java` nego prodiskutovati.
+Kad završi, Claude pregleda fajl.
 
 ## Naredni koraci
 
-1. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
-2. Faza 6 – testovi (početak: 6.1, unit testovi za čistu logiku)
-3. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
+1. 6.1.3 pregled → 6.1.4 → 6.1.5 → 6.1.6
+2. Faza 6.2–6.4 (instrumented testovi `BookDao`, migracije, backup)
+3. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
+4. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
 ## Napomene
 

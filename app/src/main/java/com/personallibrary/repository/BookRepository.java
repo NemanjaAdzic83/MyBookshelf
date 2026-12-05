@@ -9,10 +9,10 @@ import com.personallibrary.database.AppDatabase;
 import com.personallibrary.database.BookDao;
 import com.personallibrary.models.Book;
 import com.personallibrary.utils.BookDates;
+import com.personallibrary.utils.BookMatcher;
 import com.personallibrary.utils.CoverStorage;
 
 import java.text.Collator;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -113,26 +113,16 @@ public class BookRepository {
     // ---------- pretraga (ISPRAVKA L3) ----------
     public void searchBooks(String query, Callback<List<Book>> cb) {
         async(() -> {
-            String needle = normalizeForSearch(query);
+            String needle = BookMatcher.normalizeForSearch(query);
             List<Book> out = new ArrayList<>();
             for (Book b : dao.getAllBooks()) {
-                if (normalizeForSearch(b.getTitle()).contains(needle)
-                        || normalizeForSearch(b.getFullAuthorName()).contains(needle)) {
+                if (BookMatcher.normalizeForSearch(b.getTitle()).contains(needle)
+                        || BookMatcher.normalizeForSearch(b.getFullAuthorName()).contains(needle)) {
                     out.add(b);
                 }
             }
             return out;
         }, cb);
-    }
-
-    /**
-     * "Čarobnjak" -> "carobnjak", "Andrić" -> "andric", "Đorđe" -> "dorde" (pretraga bez dijakritika).
-     */
-    static String normalizeForSearch(String s) {
-        if (s == null) return "";
-        String t = Normalizer.normalize(s.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
-        t = t.replaceAll("\\p{M}+", "");
-        return t.replace('đ', 'd');
     }
 
     // ---------- provjera duplikata (ISPRAVKA L3) ----------
