@@ -106,12 +106,13 @@
                             android:scaleType="centerCrop"
                             android:src="@drawable/ic_book_placeholder" />
 
-                        <!-- Dark layer over the cover image: fixed colors, the image looks the same in both themes -->
+                        <!-- Empty state, shown only when there is no cover (GONE otherwise, see AddBookActivity).
+                             Opaque background hides the placeholder drawing underneath; theme colors follow light/dark. -->
                         <androidx.constraintlayout.widget.ConstraintLayout
                             android:id="@+id/layout_cover_hint"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:background="#88000000">
+                            android:background="@color/surface_variant">
 
                             <ImageView
                                 android:id="@+id/iv_camera"
@@ -119,6 +120,7 @@
                                 android:layout_height="24dp"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_camera"
+                                app:tint="@color/text_secondary"
                                 app:layout_constraintBottom_toTopOf="@id/tv_cover_hint_text"
                                 app:layout_constraintEnd_toEndOf="parent"
                                 app:layout_constraintStart_toStartOf="parent"
@@ -131,7 +133,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="@string/cover_hint"
-                                android:textColor="@color/white"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="13sp"
                                 app:layout_constraintBottom_toBottomOf="parent"
                                 app:layout_constraintEnd_toEndOf="parent"
