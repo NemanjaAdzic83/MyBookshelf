@@ -1,6 +1,6 @@
 # PROJECT_PROGRESS.md – MyBookshelf
 
-Posljednje ažuriranje: 2026-12-02
+Posljednje ažuriranje: 2026-12-05
 
 ## Završeno
 
@@ -28,7 +28,10 @@ Posljednje ažuriranje: 2026-12-02
 | 5.8 – detalji knjige | `79343ae` Redesign book detail screen |
 | 5.9 – Add/Edit, pretraga, skeniranje | `0d71da7` Restyle add/edit, search and scan dialogs |
 | 5.10 – čišćenje (grupa A) i dokumentacija | `afec9fd` Clean up old colors and update docs for redesign |
-| 5.13 – čišćenje resursa nekorištenih i prije redizajna (grupa B) | (ovaj commit) Remove resources unused before the redesign |
+| 5.13 – čišćenje resursa nekorištenih i prije redizajna (grupa B) | `c565ef4` Remove resources unused before the redesign |
+| Merge u `main` (pushovano na GitHub) | `cc1606d` Merge branch 'redesign-paper-ink': Paper & Ink redesign |
+| Ispravka: prazna naslovnica na Add book (tekst preko crteža, tamni sloj) | Fix cover hint overlapping placeholder on Add book screen |
+| 5.12 – novi screenshotovi (6 svijetla + 3 tamna tema), README | Update screenshots for Paper & Ink redesign |
 
 Odluke u 5.10: brišu se samo ostaci redizajna (grupa A); resursi nekorišteni i prije redizajna (grupa B)
 idu u zadatak 5.13. Ikonica aplikacije ostaje PNG ilustracija; pozadina adaptivne ikone je papir `#FAF7F2`.
@@ -36,18 +39,19 @@ Poslije 5.13 u projektu nema nijednog nekorištenog drawable-a, layouta, boje, s
 
 ## Trenutni zadatak
 
-Faza 5 – završni koraci na grani `redesign-paper-ink`: commit za 5.13.
+Faza 5 završena (5.11 ostaje opciono). Sljedeći izbor: 5.11 ili faza 6.
 
 ## Naredni koraci
 
-1. 5.12 – novi screenshotovi (korisnik ih pravi na emulatoru), zatim ažurirati README
-2. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
-3. Merge `redesign-paper-ink` → `main` i `git push` – samo uz izričito odobrenje
-4. Faza 6 – testovi
+1. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
+2. Faza 6 – testovi (početak: 6.1, unit testovi za čistu logiku)
+3. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
 ## Napomene
 
+- Screenshotovi: svijetla tema (6) + tamna tema (3, treći red tabele u README-u).
+- Moguća mala ispravka: pilula "Wishlist" na karticama na Wishlist ekranu je suvišna.
+
 - Naslovnice u screenshotovima ostaju; u README-u se navodi izvor (Open Library) i da prava pripadaju izdavačima.
-- Screenshotovi u `docs/screenshots/` trenutno prikazuju stari dizajn (prije faze 5).
 - Pomoćna skripta za nalaženje nekorištenih resursa nije u repozitoriju (bila je privremena); logika:
   za svaki resurs tražiti `R.tip.ime` u Javi, `@tip/ime` u XML-u i `ImeLayoutaBinding` za layoute.

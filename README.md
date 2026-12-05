@@ -15,9 +15,14 @@ add them by scanning the barcode, and browse your collection by author or genre.
     <td align="center"><img src="docs/screenshots/wishlist_screen.png" width="250" alt="Wishlist screen"><br>Wishlist</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/detail_screen.png" width="250" alt="Book details screen"><br>Book details</td>
+    <td align="center"><img src="docs/screenshots/book_details_screen.png" width="250" alt="Book details screen"><br>Book details</td>
     <td align="center"><img src="docs/screenshots/add_book_screen.png" width="250" alt="Add book screen"><br>Add book</td>
     <td align="center"><img src="docs/screenshots/edit_book_screen.png" width="250" alt="Edit book screen"><br>Edit book</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home_dark_screen.png" width="250" alt="Home screen, dark theme"><br>Home (dark)</td>
+    <td align="center"><img src="docs/screenshots/all_books_dark_screen.png" width="250" alt="All books screen, dark theme"><br>All books (dark)</td>
+    <td align="center"><img src="docs/screenshots/wishlist_dark_screen.png" width="250" alt="Wishlist screen, dark theme"><br>Wishlist (dark)</td>
   </tr>
 </table>
 
