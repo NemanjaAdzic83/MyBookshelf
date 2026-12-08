@@ -108,10 +108,28 @@ public final class BackupManager {
         });
     }
 
+    /** The app's own cover folder (same as CoverStorage). */
+    private static File coverDir(Context ctx) {
+        return new File(ctx.getFilesDir(), COVER_DIR);
+    }
+
     // ------------------------------------------------------------------ export
 
     private static int doExport(Context ctx, Uri dest) throws Exception {
-        List<Book> books = AppDatabase.getInstance(ctx).bookDao().getAllBooks();
+        // "wt" = write and truncate, so an older longer file is not left behind.
+        try (OutputStream os = ctx.getContentResolver().openOutputStream(dest, "wt")) {
+            if (os == null) throw new IOException("Cannot open the destination file");
+            return writeBackup(AppDatabase.getInstance(ctx), coverDir(ctx), os);
+        }
+    }
+
+    /**
+     * Writes every book of {@code db} and its local covers from {@code coverDir} as a backup ZIP.
+     * The app passes its own database and folder; tests pass an in-memory database and a temp folder.
+     * Returns the number of exported books.
+     */
+    static int writeBackup(AppDatabase db, File coverDir, OutputStream out) throws Exception {
+        List<Book> books = db.bookDao().getAllBooks();
 
         JSONArray array = new JSONArray();
         List<File> coverFiles = new ArrayList<>();     // index i  <->  entry "covers/i.jpg"
@@ -132,7 +150,7 @@ public final class BackupManager {
             if (b.getReadDate() > 0) o.put("readDate", b.getReadDate());
 
             String cover = b.getCoverImagePath();
-            File local = localCover(ctx, cover);
+            File local = localCover(coverDir, cover);
             if (local != null) {
                 o.put("coverFile", COVER_PREFIX + coverFiles.size() + ".jpg");
                 coverFiles.add(local);
@@ -148,41 +166,46 @@ public final class BackupManager {
         root.put("exportedAt", System.currentTimeMillis());
         root.put("books", array);
 
-        // "wt" = write and truncate, so an older longer file is not left behind.
-        try (OutputStream os = ctx.getContentResolver().openOutputStream(dest, "wt")) {
-            if (os == null) throw new IOException("Cannot open the destination file");
-            try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(os))) {
-                // JSON goes first so the importer can read the file in one forward pass.
-                zip.putNextEntry(new ZipEntry(JSON_ENTRY));
-                zip.write(root.toString().getBytes(StandardCharsets.UTF_8));
-                zip.closeEntry();
+        try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(out))) {
+            // JSON goes first so the importer can read the file in one forward pass.
+            zip.putNextEntry(new ZipEntry(JSON_ENTRY));
+            zip.write(root.toString().getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
 
-                byte[] buf = new byte[8192];
-                for (int i = 0; i < coverFiles.size(); i++) {
-                    zip.putNextEntry(new ZipEntry(COVER_PREFIX + i + ".jpg"));
-                    try (InputStream in = new FileInputStream(coverFiles.get(i))) {
-                        int n;
-                        while ((n = in.read(buf)) != -1) zip.write(buf, 0, n);
-                    }
-                    zip.closeEntry();
+            byte[] buf = new byte[8192];
+            for (int i = 0; i < coverFiles.size(); i++) {
+                zip.putNextEntry(new ZipEntry(COVER_PREFIX + i + ".jpg"));
+                try (InputStream in = new FileInputStream(coverFiles.get(i))) {
+                    int n;
+                    while ((n = in.read(buf)) != -1) zip.write(buf, 0, n);
                 }
+                zip.closeEntry();
             }
         }
         return books.size();
     }
 
-    /** Returns the file only if it is one of OUR local cover copies and still exists. */
-    private static File localCover(Context ctx, String path) {
+    /** Returns the file only if it is one of OUR local cover copies (inside coverDir) and still exists. */
+    private static File localCover(File coverDir, String path) {
         if (path == null || path.isEmpty()) return null;
         File f = new File(path);
-        File dir = new File(ctx.getFilesDir(), COVER_DIR);
-        return (f.isFile() && dir.equals(f.getParentFile())) ? f : null;
+        return (f.isFile() && coverDir.equals(f.getParentFile())) ? f : null;
     }
 
     // ------------------------------------------------------------------ import
 
     private static Result doImport(Context ctx, Uri source) throws Exception {
-        File coverDir = new File(ctx.getFilesDir(), COVER_DIR);
+        try (InputStream raw = ctx.getContentResolver().openInputStream(source)) {
+            if (raw == null) throw new IOException("Cannot open the selected file");
+            return readBackup(AppDatabase.getInstance(ctx), coverDir(ctx), raw);
+        }
+    }
+
+    /**
+     * Adds the books of a backup ZIP to {@code db}; covers are copied into {@code coverDir}.
+     * The app passes its own database and folder; tests pass an in-memory database and a temp folder.
+     */
+    static Result readBackup(AppDatabase db, File coverDir, InputStream in) throws Exception {
         if (!coverDir.exists() && !coverDir.mkdirs()) throw new IOException("Cannot create the covers folder");
 
         String json = null;
@@ -190,26 +213,23 @@ public final class BackupManager {
         Map<String, String> restored = new HashMap<>();
 
         try {
-            try (InputStream raw = ctx.getContentResolver().openInputStream(source)) {
-                if (raw == null) throw new IOException("Cannot open the selected file");
-                try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(raw))) {
-                    ZipEntry e;
-                    while ((e = zip.getNextEntry()) != null) {
-                        String name = e.getName();
-                        if (e.isDirectory()) continue;
-                        if (JSON_ENTRY.equals(name)) {
-                            json = new String(readAll(zip), StandardCharsets.UTF_8);
-                        } else if (name.startsWith(COVER_PREFIX)) {
-                            // SECURITY: the entry name is never used as a path (that would allow
-                            // "zip slip" with names like ../../x). We always make our own file name.
-                            File out = new File(coverDir, UUID.randomUUID() + ".jpg");
-                            try (OutputStream os = new FileOutputStream(out)) {
-                                byte[] buf = new byte[8192];
-                                int n;
-                                while ((n = zip.read(buf)) != -1) os.write(buf, 0, n);
-                            }
-                            restored.put(name, out.getAbsolutePath());
+            try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(in))) {
+                ZipEntry e;
+                while ((e = zip.getNextEntry()) != null) {
+                    String name = e.getName();
+                    if (e.isDirectory()) continue;
+                    if (JSON_ENTRY.equals(name)) {
+                        json = new String(readAll(zip), StandardCharsets.UTF_8);
+                    } else if (name.startsWith(COVER_PREFIX)) {
+                        // SECURITY: the entry name is never used as a path (that would allow
+                        // "zip slip" with names like ../../x). We always make our own file name.
+                        File out = new File(coverDir, UUID.randomUUID() + ".jpg");
+                        try (OutputStream os = new FileOutputStream(out)) {
+                            byte[] buf = new byte[8192];
+                            int n;
+                            while ((n = zip.read(buf)) != -1) os.write(buf, 0, n);
                         }
+                        restored.put(name, out.getAbsolutePath());
                     }
                 }
             }
@@ -228,7 +248,6 @@ public final class BackupManager {
                 throw new IOException("This file is not a MyBookshelf backup");
             }
 
-            final AppDatabase db = AppDatabase.getInstance(ctx);
             final BookDao dao = db.bookDao();
             final int[] counts = new int[2];                 // [0] imported, [1] skipped
             final Set<String> usedCovers = new HashSet<>();
