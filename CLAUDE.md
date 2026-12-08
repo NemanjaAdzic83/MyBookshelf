@@ -47,7 +47,8 @@ Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragment
 
 - **Tekst za korisnika** je na engleskom i ide u `res/values/strings.xml`. Nazivi žanrova su u `GenreConstants.ALL_GENRES`.
 - **Žanr** u bazi mora biti tačno jedna vrijednost iz `GenreConstants.ALL_GENRES` (stari srpski nazivi se mapiraju u migraciji).
-- **Duplikat knjige** = isti naslov + isto prezime autora, bez obzira na velika/mala slova (ručni unos i import).
+- **Duplikat knjige** = isti naslov + isto prezime autora, bez obzira na velika/mala slova, razmake na krajevima i dijakritike
+  ("Andrić" = "Andric"), isto pravilo kao pretraga. Važi za ručni unos, izmjenu i import (`BookMatcher.isSameBook`).
 - **Knjiga u wishlisti ne može biti pročitana** (`is_read = 0`, `read_date = 0`).
 - **Promjena šeme baze:** povećati `version` u `AppDatabase`, napisati novu `Migration` i dodati je u `addMigrations(...)`.
   Nikad `fallbackToDestructiveMigration` – korisnik bi izgubio knjige. Ako se mijenja `Book`, ažurirati i `BackupManager` (export + import).
@@ -79,4 +80,15 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
 
 ## Testovi
 
-Trenutno ne postoje (`app/src/test` i `app/src/androidTest` nisu napravljeni). Vidi `PROJECT_PLAN.md`.
+- **Unit testovi (JVM, JUnit 4.13.2)** u `app/src/test/java/com/personallibrary/`, isti paket kao klasa koja se testira
+  (potrebno za package-private metode). Pokretanje: `.\gradlew.bat testDebugUnitTest` ili zelena strelica u Android Studiju.
+  Pokriveno: `GenreConstants`, `BookMatcher` (pretraga, duplikat, isti autor), `Book` (ime autora),
+  `GoogleBooksApiClient.alternateForm()`, `ScannerViewModel.extractIsbn()`.
+- **Pravilo:** logika koja se testira mora biti u klasi bez Android zavisnosti (npr. `utils/BookMatcher`).
+  Klase sa `Handler(Looper.getMainLooper())` u `static` polju (`BookRepository`) ne mogu se učitati u JVM testu
+  ("Method ... not mocked"). Ne uključivati `unitTests.returnDefaultValues` i ne dodavati Robolectric.
+- **Pravila poređenja knjiga** su samo u `BookMatcher` (`isSameBook`, `isSameAuthor`, `normalizeForSearch`) –
+  ne praviti privatne kopije u repozitoriju ili `BackupManager`-u.
+- Novu ispravku greške raditi TDD-om: prvo test koji pada, pa izmjena.
+- Instrumented testovi (`app/src/androidTest`) još ne postoje – faza 6.2–6.4 u `PROJECT_PLAN.md`.
+- Android Studio zna sam dodati Kotlin ili podići AGP na 9.x u Gradle fajlovima – to kvari build; ne prihvatati.

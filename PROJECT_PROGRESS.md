@@ -1,6 +1,6 @@
 # PROJECT_PROGRESS.md – MyBookshelf
 
-Posljednje ažuriranje: 2026-12-05
+Posljednje ažuriranje: 2026-12-08
 
 ## Završeno
 
@@ -39,7 +39,7 @@ Poslije 5.13 u projektu nema nijednog nekorištenog drawable-a, layouta, boje, s
 
 Faza 5 završena i pushovana (`bc32bd4`); 5.11 ostaje opciono.
 
-### Faza 6.1 – Unit testovi za čistu logiku (počelo 2026-12-05, na `main`; 6.1.1–6.1.2 commitovano, nije pushovano)
+### Faza 6.1 – Unit testovi za čistu logiku (2026-12-05 – 2026-12-08, na `main`; završeno, nije pushovano)
 
 Odobreni plan (korak po korak, stati poslije svakog):
 
@@ -47,33 +47,43 @@ Odobreni plan (korak po korak, stati poslije svakog):
 |---|---|---|
 | 6.1.1 | `testImplementation 'junit:junit:4.13.2'` + `GenreConstantsTest` (3 testa, čuva redoslijed žanrova zbog migracije) | ✅ korisnik vidio i test koji pada |
 | 6.1.2 | `normalizeForSearch` premješten iz `BookRepository` u novu `utils/BookMatcher` + `BookMatcherTest` (5 testova) | ✅ pretraga provjerena na emulatoru |
-| 6.1.3 | `models/BookTest` – `getFullAuthorName()` i `getAuthorLastFirst()` | ⏳ **piše korisnik** (zadatak dat) |
-| 6.1.4 | ISBN: `GoogleBooksApiClient.alternateForm()` i `ScannerViewModel.extractIsbn()` | – |
-| 6.1.5 | TDD: provjera duplikata u `BookMatcher`, koriste je `BookRepository` i `BackupManager` (sada dupla privatna logika) | – |
-| 6.1.6 | Dokumentacija (`CLAUDE.md` sekcija "Testovi", progress), commitovi | – |
+| 6.1.3 | `models/BookTest` – `getFullAuthorName()` i `getAuthorLastFirst()` | ✅ korisnik napisao (10 testova); izazov "prezime `null`" otkrio `"Ivo null"` → popravljeno preko `joinNames()` |
+| 6.1.4 | ISBN: `GoogleBooksApiClient.alternateForm()` i `ScannerViewModel.extractIsbn()` | ✅ `GoogleBooksApiClientTest` (7), `ScannerViewModelTest` (6) |
+| 6.1.4b | TDD popravka `extractIsbn()`: URL sa drugim ciframa davao pogrešan ISBN, tekst sa "x" davao `"X"` | ✅ regex traži prvi ISBN (+2 testa) |
+| 6.1.5 | TDD: provjera duplikata u `BookMatcher`, koriste je `BookRepository` i `BackupManager` (sada dupla privatna logika) | ✅ `isSameBook` + `isSameAuthor` ("More by this author"), `BookMatcherDuplicateTest` (9) |
+| 6.1.5b | Bug sa emulatora: "Andric" nije prepoznat kao duplikat od "Andrić" (`equalsIgnoreCase` ne zanemaruje dijakritike). Opcija A: `sameText` koristi `normalizeForSearch` | ✅ +2 testa (TDD) |
+| – | Bug sa emulatora: naslov u traci detalja knjige se pri skrolovanju (mali ekran) crtao preko naslovnice. `app:titleCollapseMode="fade"` – naslov se pojavljuje zajedno sa pozadinom trake | ✅ provjereno na emulatoru |
+| 6.1.6 | Dokumentacija (`CLAUDE.md` sekcija "Testovi", README "Running tests", plan, progress) | ✅ |
 
 Odluka u 6.1.2: `BookRepository` se ne može učitati u JVM testu (`static Handler(Looper.getMainLooper())`
 → "Method ... not mocked"). Izabrana opcija A: čistu logiku izdvojiti u klasu bez Android zavisnosti.
 Odbijeno: `unitTests.returnDefaultValues = true` (krije probleme) i Robolectric (prevelika zavisnost).
 
-Commitovi: "Add JUnit and GenreConstants unit tests" (6.1.1), "Extract search normalization into BookMatcher with tests" (6.1.2). Ostali testovi i dokumentacija u sljedećim commitovima.
-Stanje: 8 testova zeleno, `assembleDebug` prolazi.
+Commitovi: "Add JUnit and GenreConstants unit tests" (6.1.1), "Extract search normalization into BookMatcher with tests" (6.1.2), "Add Book author name tests and handle missing last name" (6.1.3, `4dbb718`), "Add unit tests for ISBN conversion and extraction" (6.1.4, `752e5dd`),
+"Fix ISBN extraction from URLs and text without an ISBN" (6.1.4b, `735d436`),
+"Move duplicate and same-author checks into BookMatcher with tests" (6.1.5, `6bcf01a`),
+"Ignore diacritics in duplicate and same-author checks" (6.1.5b), "Fix collapsed title overlapping the cover on book detail",
+"Document unit tests and update project progress" (6.1.6).
+Stanje: 44 testa zeleno, `assembleDebug` prolazi, korisnik potvrdio na emulatoru (2026-12-08).
+
+Odluka u 6.1.3: prezime u aplikaciji nikad nije `null` (obavezno u formi, import preskače, API daje "Unknown author"),
+ali je `Book` ipak popravljen (opcija A) da metode ne zavise od toga odakle podaci dolaze.
 
 ## Trenutni zadatak
 
-**6.1.3** – korisnik piše `app/src/test/java/com/personallibrary/models/BookTest.java`:
-4 slučaja × 2 metode (ime+prezime; ime `null`; ime `""`; oba `null`), plus opcioni izazov
-"ime postoji, prezime `null`" – ako padne, ne mijenjati `Book.java` nego prodiskutovati.
-Kad završi, Claude pregleda fajl.
+Nema – faza 6.1 završena. Čeka odobrenje za `git push` (9 commitova faze 6.1).
 
 ## Naredni koraci
 
-1. 6.1.3 pregled → 6.1.4 → 6.1.5 → 6.1.6
+1. `git push` (uz odobrenje)
 2. Faza 6.2–6.4 (instrumented testovi `BookDao`, migracije, backup)
 3. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
 4. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
 ## Napomene
+
+- Android Studio zna sam izmijeniti Gradle fajlove ("Configure Kotlin", "Upgrade AGP" na 9.x) i time pokvari build.
+  Takve ponude zatvoriti; nadogradnja AGP/Gradle je poseban zadatak. Kad build iznenada padne: prvo `git status` / `git diff`.
 
 - Screenshotovi: svijetla tema (6) + tamna tema (3, treći red tabele u README-u).
 - Moguća mala ispravka: pilula "Wishlist" na karticama na Wishlist ekranu je suvišna.

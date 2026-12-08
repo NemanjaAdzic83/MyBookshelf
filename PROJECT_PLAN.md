@@ -60,7 +60,7 @@ Detaljan plan: `docs/plans/2026-12-02-redesign-paper-ink.md`. Mockup: https://cl
 
 | # | Zadatak | Kako provjeriti |
 |---|---|---|
-| 6.1 | Unit testovi za čistu logiku (formatiranje imena, pretraga bez dijakritika, duplikati, `GenreConstants`) | `./gradlew test` zelen |
+| 6.1 | ✅ Unit testovi za čistu logiku (formatiranje imena, pretraga bez dijakritika, duplikati, `GenreConstants`, ISBN) | `./gradlew test` zelen |
 | 6.2 | Instrumented testovi za `BookDao` (in-memory Room baza) | `./gradlew connectedAndroidTest` zelen |
 | 6.3 | Test migracija baze 1→5 (`MigrationTestHelper`, zahtijeva `exportSchema = true`) | Stara baza se otvara bez greške i bez gubitka podataka |
 | 6.4 | Test backup round-trip (export pa import daje iste knjige) | Broj i podaci knjiga isti |

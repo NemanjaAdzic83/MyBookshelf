@@ -52,7 +52,7 @@ All colors are defined once as semantic tokens (`primary`, `surface`, `text_seco
 - **Search** – by title or author, ignoring diacritics (`andric` finds `Andrić`)
 - **Genre filter and sorting** – group by author or sort by title, newest or oldest
   (alphabetical order is also correct for Serbian letters)
-- **Duplicate check** – a book with the same title and author is not added twice
+- **Duplicate check** – a book with the same title and author is not added twice (case and diacritics are ignored)
 - **Backup and restore** – export the whole library with covers to a ZIP file and import it on another phone.
   Import only adds books; it never deletes or overwrites existing ones
 - **Offline-first** – everything is stored locally in a Room (SQLite) database;
@@ -61,7 +61,7 @@ All colors are defined once as semantic tokens (`primary`, `surface`, `text_seco
 ## Tech stack
 
 Java · AndroidX · MVVM (ViewModel + LiveData) · Room · ViewBinding · ConstraintLayout · Material 3 (Material Components) ·
-Glide · OkHttp · ZXing (`zxing-android-embedded`)
+Glide · OkHttp · ZXing (`zxing-android-embedded`) · JUnit 4 (unit tests)
 
 - `minSdk 24`, `targetSdk 34`
 - Package layout: `activities`, `fragments`, `adapters`, `viewmodel`, `repository`, `database`, `models`, `utils`
@@ -75,6 +75,17 @@ Requirements: Android Studio (Hedgehog or newer), JDK 17 or newer (bundled with 
 3. Pick a device or emulator (API 24+) and press **Run**.
 
 Scanning needs a camera; on an emulator enable the virtual camera (Device Manager > Edit > Show Advanced Settings).
+
+### Running tests
+
+Unit tests run on the JVM, no device needed:
+
+```bash
+./gradlew testDebugUnitTest        # Windows: .\gradlew.bat testDebugUnitTest
+```
+
+They cover the pure logic: search normalization, duplicate detection, author name formatting,
+ISBN-10 ↔ ISBN-13 conversion and ISBN extraction from scanned text.
 
 ### Optional: Google Books API key
 
