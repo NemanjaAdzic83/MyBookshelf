@@ -89,16 +89,32 @@ Nalazi koji čekaju odluku (upisani u `PROJECT_PLAN.md`):
 - **Srpsko sortiranje** (`BookRepository.sortByAuthor`, `Collator` "sr") nije testirano – SQL sortira binarno ("Č" iza "Z").
   Prijedlog: izdvojiti komparator u čistu klasu + unit test.
 
+### Faza 6.3 – Testovi migracija baze (2026-12-08, na `main`; završeno i pushovano)
+
+Odluka: opcija A – stara baza se pravi običnim SQL-om (bez `room-testing` / `MigrationTestHelper`), jer šeme v1–v4
+nikad nisu bile izvezene. v3/v4 iz Gita (`8b919c7`, `d97fcc6`), v1/v2 rekonstruisane iz `MIGRATION_1_2`.
+
+| Korak | Šta | Stanje / commit |
+|---|---|---|
+| 6.3.1 | `exportSchema = true`, `room.schemaLocation` → `app/schemas/.../5.json` u Gitu | ✅ `511ee05` |
+| 6.3.2 | `AppDatabase.build(ctx, fileName)` (migracije + `migrateGenres`), `getInstance()` ga koristi; `DATABASE_NAME` | ✅ `87579b9`, korisnik provjerio na emulatoru (import 20 knjiga) |
+| 6.3.3 | `MigrationTest`: 1→5, 2→5, 3→5, 4→5, novi `id` poslije migracije. Provjereno da test pada kad se vrati greška K2 (ime indeksa) | ✅ `e508eeb` |
+| 6.3.4 | `migrateGenres`: svih 24 stara naziva, nepoznat/`null` netaknut, radi i na v5 bazi | ✅ `e508eeb` |
+| 6.3.5 | Dokumentacija (`CLAUDE.md` pravilo za novu migraciju, README, plan, progress) | ✅ |
+
+Stanje: 30 instrumented (22 `BookDaoTest` + 8 `MigrationTest`) + 44 unit testa zeleno. Nijedna migracija nije imala grešku.
+Napomena: import starog backupa sa srpskim žanrom (npr. "Poezija") popravlja se pri sljedećem otvaranju baze;
+nalaz o importu ostaje samo za vrijednosti kojih nema ni u staroj ni u novoj listi (`" "`, `"Horror"`).
+
 ## Trenutni zadatak
 
-Nema – faza 6.2 završena i pushovana (2026-12-08). Sljedeće: plan za fazu 6.3 (migracije).
+Nema – faza 6.3 završena i pushovana (2026-12-08). Sljedeće: plan za fazu 6.4 (backup).
 
 ## Naredni koraci
 
-1. Korisnik vraća knjige na emulator importom `demo-backup.zip`
-2. Faza 6.3 (migracije) i 6.4 (backup round-trip + provjera žanra pri importu); 6.5 (srpsko sortiranje)
-3. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
-4. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
+1. Faza 6.4 (backup round-trip + provjera žanra pri importu); 6.5 (srpsko sortiranje)
+2. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
+3. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
 ## Napomene
 

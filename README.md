@@ -87,7 +87,9 @@ Unit tests run on the JVM, no device needed:
 They cover the pure logic: search normalization, duplicate detection, author name formatting,
 ISBN-10 ↔ ISBN-13 conversion and ISBN extraction from scanned text.
 
-Instrumented tests run every database query on a device or emulator, against an empty in-memory database:
+Instrumented tests run on a device or emulator. They check every database query (on an empty in-memory
+database) and every schema migration: a database from each older app version (v1–v4) is opened with the current
+code and must keep all books. The current schema is exported to `app/schemas/`.
 
 ```bash
 ./gradlew connectedDebugAndroidTest   # Windows: .\gradlew.bat connectedDebugAndroidTest

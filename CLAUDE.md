@@ -51,8 +51,12 @@ Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragment
 - **Duplikat knjige** = isti naslov + isto prezime autora, bez obzira na velika/mala slova, razmake na krajevima i dijakritike
   ("Andrić" = "Andric"), isto pravilo kao pretraga. Važi za ručni unos, izmjenu i import (`BookMatcher.isSameBook`).
 - **Knjiga u wishlisti ne može biti pročitana** (`is_read = 0`, `read_date = 0`).
-- **Promjena šeme baze:** povećati `version` u `AppDatabase`, napisati novu `Migration` i dodati je u `addMigrations(...)`.
+- **Promjena šeme baze:** povećati `version` u `AppDatabase`, napisati novu `Migration` i dodati je u `addMigrations(...)`
+  unutar `AppDatabase.build()`. Novi `app/schemas/.../N.json` commitovati, a u `MigrationTest` dodati `CREATE_V<N-1>`
+  (prepisati `createSql` iz prethodnog JSON-a) i test `migrate<N-1>To<N>`; postojeći testovi `migrateXTo5` postaju `XToN`.
   Nikad `fallbackToDestructiveMigration` – korisnik bi izgubio knjige. Ako se mijenja `Book`, ažurirati i `BackupManager` (export + import).
+- **Testovi nikad ne otvaraju `personal_library.db`** (`AppDatabase.getInstance()` / `DATABASE_NAME`) – to su knjige korisnika.
+  Migracije se testiraju na `migration-test.db` preko `AppDatabase.build(ctx, fileName)`, upiti na in-memory bazi.
 - **Backup format:** ZIP sa `books.json` (`format: "MyBookshelfBackup"`, `version: 2`) i `covers/N.jpg`.
   Import samo dodaje knjige, nikad ne briše ni ne prepisuje. Imena fajlova iz ZIP-a se ne koriste kao putanje (zip slip).
 - **Naslovnice:** uvijek učitavati preko `CoverLoader` (otkazuje stare Glide zahtjeve u recikliranim redovima).
@@ -96,6 +100,10 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
   po testu), nikad na `AppDatabase.getInstance()`. Pokriveni su svi upiti `BookDao` (`database/BookDaoTest`).
   Novi upit u `BookDao` = novi test u `BookDaoTest`. SQL sortira binarno ("Č" iza "Z"); konačni redoslijed po autoru
   daje `BookRepository.sortByAuthor` (srpski `Collator`).
+- **`database/MigrationTest`** pravi staru bazu (v1–v4) običnim SQL-om i otvara je kroz `AppDatabase.build()`;
+  Room pri otvaranju poredi šemu sa `Book.java` i baca `Migration didn't properly handle` ako se razlikuju.
+  Šeme v3/v4 su iz Gita, v1/v2 rekonstruisane iz `MIGRATION_1_2`. Pokriveno i pretvaranje starih srpskih žanrova
+  (`migrateGenres`, radi pri svakom otvaranju) – redoslijed `ALL_GENRES` se zato ne smije mijenjati.
 - **Upozorenje – podaci na uređaju:** Gradle connected testovi bez opcije
   `android.injected.androidTest.leaveApksInstalledAfterRun=true` (u `gradle.properties`) na kraju **deinstaliraju
   aplikaciju i brišu sve njene knjige** (desilo se 2026-12-08). Opcija je interna – provjeriti je poslije nadogradnje AGP-a.

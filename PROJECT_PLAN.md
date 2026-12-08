@@ -62,7 +62,7 @@ Detaljan plan: `docs/plans/2026-12-02-redesign-paper-ink.md`. Mockup: https://cl
 |---|---|---|
 | 6.1 | ✅ Unit testovi za čistu logiku (formatiranje imena, pretraga bez dijakritika, duplikati, `GenreConstants`, ISBN) | `./gradlew test` zelen |
 | 6.2 | ✅ Instrumented testovi za `BookDao` (in-memory Room baza, 22 testa) | `./gradlew connectedDebugAndroidTest` zelen |
-| 6.3 | Test migracija baze 1→5 (`MigrationTestHelper`, zahtijeva `exportSchema = true`) | Stara baza se otvara bez greške i bez gubitka podataka |
+| 6.3 | ✅ Test migracija baze 1→5 (stara baza običnim SQL-om + `AppDatabase.build()`; `exportSchema = true` za buduće verzije) | Stara baza se otvara bez greške i bez gubitka podataka |
 | 6.4 | Test backup round-trip (export pa import daje iste knjige) + import odbacuje žanr koji nije u `ALL_GENRES` (→ `null`) | Broj i podaci knjiga isti; nepoznat žanr ne ulazi u bazu |
 | 6.5 | Srpsko sortiranje (`Collator` iz `BookRepository.sortByAuthor`) izdvojiti u čistu klasu + unit test | "Čapek" između "Cankar" i "Dickens" |
 
