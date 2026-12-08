@@ -292,16 +292,12 @@ public final class BackupManager {
         }
     }
 
-    /** Same rule as the duplicate check when adding by hand: title + author last name, ignoring case. */
+    /** Same duplicate rule as adding by hand (BookMatcher.isSameBook). */
     private static boolean contains(List<Book> list, String title, String last) {
         for (Book b : list) {
-            if (same(b.getTitle(), title) && same(b.getAuthorLastName(), last)) return true;
+            if (BookMatcher.isSameBook(b, title, last)) return true;
         }
         return false;
-    }
-
-    private static boolean same(String a, String b) {
-        return (a == null ? "" : a.trim()).equalsIgnoreCase(b == null ? "" : b.trim());
     }
 
     private static byte[] readAll(InputStream in) throws IOException {

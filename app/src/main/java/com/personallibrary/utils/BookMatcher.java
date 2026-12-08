@@ -1,10 +1,12 @@
 package com.personallibrary.utils;
 
+import com.personallibrary.models.Book;
+
 import java.text.Normalizer;
 import java.util.Locale;
 
 /**
- * Rules for when book text "matches" (search). Plain Java with no Android dependencies,
+ * Rules for when book text "matches" (search, duplicate check). Plain Java with no Android dependencies,
  * so it can be tested with local unit tests.
  */
 public final class BookMatcher {
@@ -20,5 +22,23 @@ public final class BookMatcher {
         String t = Normalizer.normalize(s.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
         t = t.replaceAll("\\p{M}+", "");
         return t.replace('đ', 'd');
+    }
+
+    /**
+     * Duplicate rule used by manual entry, editing and backup import: same title and same author
+     * last name, ignoring case and surrounding spaces. The first name is not compared.
+     */
+    public static boolean isSameBook(Book book, String title, String lastName) {
+        return sameText(book.getTitle(), title) && sameText(book.getAuthorLastName(), lastName);
+    }
+
+    /** "More by this author": same first and last name, ignoring case and surrounding spaces. */
+    public static boolean isSameAuthor(Book a, Book b) {
+        return sameText(a.getAuthorLastName(), b.getAuthorLastName())
+                && sameText(a.getAuthorFirstName(), b.getAuthorFirstName());
+    }
+
+    private static boolean sameText(String a, String b) {
+        return (a == null ? "" : a.trim()).equalsIgnoreCase(b == null ? "" : b.trim());
     }
 }

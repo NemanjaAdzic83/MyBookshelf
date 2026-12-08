@@ -125,19 +125,12 @@ public class BookRepository {
         }, cb);
     }
 
-    // ---------- provjera duplikata (ISPRAVKA L3) ----------
-    private static boolean sameText(String a, String b) {
-        return (a == null ? "" : a.trim()).equalsIgnoreCase(b == null ? "" : b.trim());
-    }
-
-    private static boolean sameBook(Book b, String title, String lastName) {
-        return sameText(b.getTitle(), title) && sameText(b.getAuthorLastName(), lastName);
-    }
+    // ---------- duplicate check (rule in BookMatcher.isSameBook) ----------
 
     public void bookExistsInLibrary(String title, String lastName, Callback<Boolean> cb) {
         async(() -> {
             for (Book b : dao.getAllBooks()) {
-                if (!b.isInWishlist() && sameBook(b, title, lastName)) return true;
+                if (!b.isInWishlist() && BookMatcher.isSameBook(b, title, lastName)) return true;
             }
             return false;
         }, cb);
@@ -146,7 +139,7 @@ public class BookRepository {
     public void bookExistsAnywhere(String title, String lastName, Callback<Boolean> cb) {
         async(() -> {
             for (Book b : dao.getAllBooks()) {
-                if (sameBook(b, title, lastName)) return true;
+                if (BookMatcher.isSameBook(b, title, lastName)) return true;
             }
             return false;
         }, cb);
@@ -155,7 +148,7 @@ public class BookRepository {
     public void findByTitleAndAuthor(String title, String lastName, Callback<Book> cb) {
         async(() -> {
             for (Book b : dao.getAllBooks()) {
-                if (sameBook(b, title, lastName)) return b;
+                if (BookMatcher.isSameBook(b, title, lastName)) return b;
             }
             return null;
         }, cb);
@@ -167,7 +160,7 @@ public class BookRepository {
     public void findOtherByTitleAndAuthor(String title, String lastName, int excludeId, Callback<Book> cb) {
         async(() -> {
             for (Book b : dao.getAllBooks()) {
-                if (b.getId() != excludeId && sameBook(b, title, lastName)) return b;
+                if (b.getId() != excludeId && BookMatcher.isSameBook(b, title, lastName)) return b;
             }
             return null;
         }, cb);
@@ -180,9 +173,7 @@ public class BookRepository {
         async(() -> {
             List<Book> out = new ArrayList<>();
             for (Book b : dao.getAllLibraryBooksSortedByAuthor()) {
-                if (b.getId() != book.getId()
-                        && sameText(b.getAuthorLastName(), book.getAuthorLastName())
-                        && sameText(b.getAuthorFirstName(), book.getAuthorFirstName())) {
+                if (b.getId() != book.getId() && BookMatcher.isSameAuthor(b, book)) {
                     out.add(b);
                 }
             }
