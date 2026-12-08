@@ -124,15 +124,34 @@ Napomena: prva verzija testa koristila `java.nio.file.Files` (API 26) – zamije
 Stanje: 45 instrumented (22 `BookDaoTest` + 8 `MigrationTest` + 15 `BackupManagerTest`) + 51 unit test zeleno.
 `BackupManager` nije imao grešku; jedini nalaz (žanr pri importu) je riješen u 6.4.4.
 
+### Faza 9.1 – Bilješke uz knjigu (2026-12-08, na `main`)
+
+Dizajn `docs/plans/2026-12-08-book-notes-design.md` (`29c08e1`), plan `docs/plans/2026-12-08-book-notes-plan.md` (`84d5f9b`).
+Odluke: spisak zapisa (korisnik piše tokom čitanja), nova tabela `notes` sa stranim ključem i CASCADE (opcija A),
+v6 samo za bilješke (ISBN ostaje za 7.1); `insertBook` više ne koristi REPLACE (opcija A, jer bi CASCADE brisao bilješke).
+
+| Zadatak | Šta | Stanje / commit |
+|---|---|---|
+| 1 | `Note`, `NoteDao`, baza v6, `MIGRATION_5_6` (SQL iz `6.json`), `MigrationTest` 5→6 i `XTo6` | ✅ `eb76cdb`, prava baza na emulatoru v6 sa svih 20 knjiga |
+| 2 | `NoteDaoTest` (10); test otkrio da REPLACE + CASCADE briše bilješke → `insertBook` običan `@Insert` | ✅ `2d52f39` |
+| 3 | TDD `NoteInput` (tekst, strana), 6 unit testova | ✅ `ea55b99` |
+| 4 | Repozitorij, ViewModel, sekcija "Notes" na detaljima, `BookDates.formatInstant` | ✅ `0accf79`, provjereno na emulatoru |
+| 5 | `NoteSheet` (BottomSheetDialogFragment): dodavanje, izmjena, brisanje uz potvrdu, zaštita nesačuvanog teksta, rotacija | ✅ `1f50104`, provjereno na emulatoru |
+| 6 | Backup `version: 3` sa nizom `notes`; 5 novih testova u `BackupManagerTest` | ✅ `0b22e60` |
+| 7 | Dokumentacija | ✅ |
+
+Stanje: 61 instrumented (22 `BookDaoTest` + 10 `NoteDaoTest` + 9 `MigrationTest` + 20 `BackupManagerTest`) + 57 unit testova zeleno.
+
 ## Trenutni zadatak
 
-Nema – faza 6.4 završena i pushovana (2026-12-08). Sljedeće: plan za 6.5 (srpsko sortiranje).
+Bilješke (9.1) završene na `main`, čekaju push. Sljedeće: dizajn kalendara sa statistikom (9.2).
 
 ## Naredni koraci
 
-1. 6.5 (srpsko sortiranje u čistu klasu + unit test)
-2. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
-3. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
+1. 9.2 – kalendar kupljenih/pročitanih knjiga + statistika (dizajn dogovoren u razgovoru, treba ga zapisati)
+2. 6.5 (srpsko sortiranje u čistu klasu + unit test)
+3. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
+4. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
 ## Napomene
 

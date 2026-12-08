@@ -48,12 +48,14 @@ All colors are defined once as semantic tokens (`primary`, `surface`, `text_seco
   Books without a cover get a generated one with the title and author
 - **Book details** – large cover, publisher, series, purchase date, read date and other books by the same author
 - **Edit a book** – fix any field or change the cover from the pencil icon on the details screen
+- **Notes and quotes** – write observations and quotes while reading (optional page number), newest first on the
+  details screen; deleting a book deletes its notes
 - **Read tracking** – mark books as read (with the date) and filter the library by read / unread
 - **Search** – by title or author, ignoring diacritics (`andric` finds `Andrić`)
 - **Genre filter and sorting** – group by author or sort by title, newest or oldest
   (alphabetical order is also correct for Serbian letters)
 - **Duplicate check** – a book with the same title and author is not added twice (case and diacritics are ignored)
-- **Backup and restore** – export the whole library with covers to a ZIP file and import it on another phone.
+- **Backup and restore** – export the whole library with covers and notes to a ZIP file and import it on another phone.
   Import only adds books; it never deletes or overwrites existing ones
 - **Offline-first** – everything is stored locally in a Room (SQLite) database;
   internet is only needed for ISBN lookup and web covers
@@ -85,11 +87,12 @@ Unit tests run on the JVM, no device needed:
 ```
 
 They cover the pure logic: search normalization, duplicate detection, author name formatting,
-ISBN-10 ↔ ISBN-13 conversion, ISBN extraction from scanned text and genre names.
+ISBN-10 ↔ ISBN-13 conversion, ISBN extraction from scanned text, genre names and the note input rules.
 
 Instrumented tests run on a device or emulator. They check every database query (on an empty in-memory
-database), every schema migration (a database from each older app version, v1–v4, is opened with the current
-code and must keep all books) and the backup: export then import restores every book and cover, and broken or
+database, including notes and their deletion together with the book), every schema migration (a database
+from each older app version, v1–v5, is opened with the current
+code and must keep all books) and the backup: export then import restores every book, cover and note, and broken or
 foreign files are rejected without leaving anything behind. The current schema is exported to `app/schemas/`.
 
 ```bash

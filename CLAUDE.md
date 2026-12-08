@@ -20,7 +20,7 @@ Sve se čuva lokalno (offline-first), internet treba samo za pretragu po ISBN-u 
   preuzeti biblioteke (`PKIX path building failed`).
 - **UI:** XML layouti + ViewBinding, ConstraintLayout, Material 3 (`Theme.Material3.DayNight`, svijetla + tamna tema)
 - **Arhitektura:** MVVM – ViewModel + LiveData
-- **Baza:** Room (SQLite), trenutno **verzija 5**, `exportSchema = true` – šema svake verzije u `app/schemas/` (ide u Git;
+- **Baza:** Room (SQLite), trenutno **verzija 6**, `exportSchema = true` – šema svake verzije u `app/schemas/` (ide u Git;
   stare v1–v4 nisu sačuvane jer je ranije bilo `false`)
 - **Mreža:** OkHttp (Google Books API, Open Library)
 - **Slike:** Glide (preko `utils/CoverLoader`)
@@ -32,13 +32,13 @@ Sve se čuva lokalno (offline-first), internet treba samo za pretragu po ISBN-u 
 | Paket | Odgovornost |
 |---|---|
 | `activities` | `MainActivity` (drži fragmente + pill navigaciju), `AddBookActivity`, `BookDetailActivity`, `SearchActivity`, `BarcodeScannerActivity` |
-| `fragments` | `HomeFragment` (dashboard + backup meni), `LibraryFragment`, `WishlistFragment` |
+| `fragments` | `HomeFragment` (dashboard + backup meni), `LibraryFragment`, `WishlistFragment`, `NoteSheet` (prozor za bilješku) |
 | `viewmodel` | Po jedan ViewModel za svaki ekran |
 | `repository` | `BookRepository` – jedini ulaz u bazu za ViewModele; pozadinski rad na single-thread `ExecutorService`, rezultat kroz `Callback<T>` |
-| `database` | `AppDatabase` (singleton + migracije 1→5), `BookDao` |
-| `models` | `Book` (Room entitet, tabela `books`), `BookInfo` (rezultat ISBN pretrage) |
+| `database` | `AppDatabase` (singleton + migracije 1→6), `BookDao`, `NoteDao` |
+| `models` | `Book` (tabela `books`), `Note` (tabela `notes`, bilješka uz knjigu), `BookInfo` (rezultat ISBN pretrage) |
 | `adapters` | RecyclerView adapteri (grid, lista, grupisano po autoru, "more by author") |
-| `utils` | `BackupManager`, `CoverLoader`, `CoverDrawable`, `CoverStorage`, `GenreConstants`, `GoogleBooksApiClient`, `BookDates`, `ScanResultDialog` |
+| `utils` | `BackupManager`, `CoverLoader`, `CoverDrawable`, `CoverStorage`, `GenreConstants`, `GoogleBooksApiClient`, `BookDates`, `BookMatcher`, `NoteInput`, `ScanResultDialog` |
 | `views` | `PillNavigationView` – plutajuća donja navigacija |
 
 Tok podataka: **Activity/Fragment → ViewModel → BookRepository → BookDao → Room**.
@@ -53,13 +53,20 @@ Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragment
 - **Duplikat knjige** = isti naslov + isto prezime autora, bez obzira na velika/mala slova, razmake na krajevima i dijakritike
   ("Andrić" = "Andric"), isto pravilo kao pretraga. Važi za ručni unos, izmjenu i import (`BookMatcher.isSameBook`).
 - **Knjiga u wishlisti ne može biti pročitana** (`is_read = 0`, `read_date = 0`).
+- **Bilješke (`notes`)** su vezane za knjigu stranim ključem sa `ON DELETE CASCADE`: brisanje knjige briše i bilješke.
+  Zato `BookDao.insertBook` ostaje običan `@Insert` (ABORT), samo za nove knjige (`id = 0`); izmjena ide kroz `updateBook`.
+  Nikad `OnConflictStrategy.REPLACE` na `books` – REPLACE briše stari red, pa CASCADE tiho briše sve bilješke knjige.
+  Tekst i strana bilješke: pravila su u `NoteInput` (prozor i import ih dijele). `created_at` je trenutak (ms, lokalna zona
+  za prikaz: `BookDates.formatInstant`), ne "ponoć UTC" kao datumi knjige; izmjena bilješke ga ne mijenja.
 - **Promjena šeme baze:** povećati `version` u `AppDatabase`, napisati novu `Migration` i dodati je u `addMigrations(...)`
   unutar `AppDatabase.build()`. Novi `app/schemas/.../N.json` commitovati, a u `MigrationTest` dodati `CREATE_V<N-1>`
-  (prepisati `createSql` iz prethodnog JSON-a) i test `migrate<N-1>To<N>`; postojeći testovi `migrateXTo5` postaju `XToN`.
-  Nikad `fallbackToDestructiveMigration` – korisnik bi izgubio knjige. Ako se mijenja `Book`, ažurirati i `BackupManager` (export + import).
+  (prepisati `createSql` iz prethodnog JSON-a) i test `migrate<N-1>To<N>`; postojeći testovi `migrateXTo6` postaju `XToN`.
+  Nikad `fallbackToDestructiveMigration` – korisnik bi izgubio knjige. Ako se mijenja `Book` ili `Note`, ažurirati i `BackupManager` (export + import).
 - **Testovi nikad ne otvaraju `personal_library.db`** (`AppDatabase.getInstance()` / `DATABASE_NAME`) – to su knjige korisnika.
   Migracije se testiraju na `migration-test.db` preko `AppDatabase.build(ctx, fileName)`, upiti na in-memory bazi.
-- **Backup format:** ZIP sa `books.json` (`format: "MyBookshelfBackup"`, `version: 2`) i `covers/N.jpg`.
+- **Backup format:** ZIP sa `books.json` (`format: "MyBookshelfBackup"`, `version: 3`) i `covers/N.jpg`.
+  Svaka knjiga nosi niz `notes` (`text`, `page`, `quote`, `createdAt`); bilješke se uvoze samo uz novu knjigu, ne uz duplikat.
+  Backup `version: 2` (bez bilješki) se i dalje uvozi.
   Import samo dodaje knjige, nikad ne briše ni ne prepisuje. Imena fajlova iz ZIP-a se ne koriste kao putanje (zip slip).
   Logika je u `BackupManager.writeBackup` / `readBackup` (baza, folder naslovnica i stream kao parametri);
   `exportTo` / `importFrom` im daju pravu bazu i `filesDir/covers`. Promjena formata = novi test u `BackupManagerTest`.
@@ -92,7 +99,7 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
 - **Unit testovi (JVM, JUnit 4.13.2)** u `app/src/test/java/com/personallibrary/`, isti paket kao klasa koja se testira
   (potrebno za package-private metode). Pokretanje: `.\gradlew.bat testDebugUnitTest` ili zelena strelica u Android Studiju.
   Pokriveno: `GenreConstants` (lista, `normalize`), `BookMatcher` (pretraga, duplikat, isti autor), `Book` (ime autora),
-  `GoogleBooksApiClient.alternateForm()`, `ScannerViewModel.extractIsbn()`.
+  `GoogleBooksApiClient.alternateForm()`, `ScannerViewModel.extractIsbn()`, `NoteInput` (tekst i strana bilješke).
 - **Pravilo:** logika koja se testira mora biti u klasi bez Android zavisnosti (npr. `utils/BookMatcher`).
   Klase sa `Handler(Looper.getMainLooper())` u `static` polju (`BookRepository`) ne mogu se učitati u JVM testu
   ("Method ... not mocked"). Ne uključivati `unitTests.returnDefaultValues` i ne dodavati Robolectric.
@@ -103,14 +110,15 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
   `.\gradlew.bat connectedDebugAndroidTest`. `BookDao` se testira na `Room.inMemoryDatabaseBuilder` (nova prazna baza
   po testu), nikad na `AppDatabase.getInstance()`. Pokriveni su svi upiti `BookDao` (`database/BookDaoTest`).
   Novi upit u `BookDao` = novi test u `BookDaoTest`. SQL sortira binarno ("Č" iza "Z"); konačni redoslijed po autoru
-  daje `BookRepository.sortByAuthor` (srpski `Collator`).
-- **`database/MigrationTest`** pravi staru bazu (v1–v4) običnim SQL-om i otvara je kroz `AppDatabase.build()`;
-  Room pri otvaranju poredi šemu sa `Book.java` i baca `Migration didn't properly handle` ako se razlikuju.
-  Šeme v3/v4 su iz Gita, v1/v2 rekonstruisane iz `MIGRATION_1_2`. Pokriveno i pretvaranje starih srpskih žanrova
+  daje `BookRepository.sortByAuthor` (srpski `Collator`). `database/NoteDaoTest` pokriva `NoteDao`, CASCADE i to
+  da `insertBook` sa postojećim `id`-jem baca grešku.
+- **`database/MigrationTest`** pravi staru bazu (v1–v5) običnim SQL-om i otvara je kroz `AppDatabase.build()`;
+  Room pri otvaranju poredi šemu sa entitetima (`Book`, `Note`) i baca `Migration didn't properly handle` ako se razlikuju.
+  Šeme v3/v4 su iz Gita, v5 iz `5.json`, v1/v2 rekonstruisane iz `MIGRATION_1_2`. Pokriveno i pretvaranje starih srpskih žanrova
   (`migrateGenres`, radi pri svakom otvaranju) – redoslijed `ALL_GENRES` se zato ne smije mijenjati.
 - **`utils/BackupManagerTest`** simulira dva telefona: dvije in-memory baze i dva privremena foldera u `cacheDir`,
   ZIP u memoriji. Pokriva round-trip svih polja i naslovnica, duplikate, neispravne fajlove (bez ostataka), noviju verziju,
-  žanrove i zip slip. U `androidTest` koristiti samo API dostupan na `minSdk 24` (npr. ne `java.nio.file.Files`).
+  žanrove, zip slip i bilješke (round-trip, duplikat, stari backup). U `androidTest` koristiti samo API dostupan na `minSdk 24` (npr. ne `java.nio.file.Files`).
 - **Upozorenje – podaci na uređaju:** Gradle connected testovi bez opcije
   `android.injected.androidTest.leaveApksInstalledAfterRun=true` (u `gradle.properties`) na kraju **deinstaliraju
   aplikaciju i brišu sve njene knjige** (desilo se 2026-12-08). Opcija je interna – provjeriti je poslije nadogradnje AGP-a.

@@ -70,13 +70,22 @@ Detaljan plan: `docs/plans/2026-12-02-redesign-paper-ink.md`. Mockup: https://cl
 
 | # | Zadatak | Kako provjeriti |
 |---|---|---|
-| 7.1 | Čuvati ISBN uz knjigu (baza v6 + migracija + backup) | ISBN vidljiv na detaljima, preživi export/import |
+| 7.1 | Čuvati ISBN uz knjigu (nova verzija baze + migracija + backup) | ISBN vidljiv na detaljima, preživi export/import |
 | 7.2 | Upozorenje na duplikat pri skeniranju po ISBN-u | Skeniranje iste knjige dvaput javlja da već postoji |
 | 7.3 | Pretraga koja povezuje ćirilicu i latinicu (`Андрић` ↔ `Andrić`) | Obje varijante nalaze istu knjigu |
 
 Nove funkcije iz analize (2026-12-02), za kasnije: statistika čitanja, "trenutno čitam" + godišnji cilj,
-pozajmljene knjige, bilješke/citati. Promjene šeme spojiti u jednu migraciju v5→v6 zajedno sa 7.1.
+pozajmljene knjige. (Bilješke/citati i statistika su u fazi 9; v6 sadrži samo bilješke – odluka 2026-12-08.)
 
+
+## Faza 9 – Nove funkcije: bilješke i kalendar
+
+Dizajn i planovi u `docs/plans/` (`2026-12-08-book-notes-design.md`, `2026-12-08-book-notes-plan.md`).
+
+| # | Zadatak | Kako provjeriti |
+|---|---|---|
+| 9.1 | ✅ Bilješke uz knjigu: tabela `notes` (baza v6, CASCADE), prikaz na detaljima, dodavanje/izmjena/brisanje, backup `version: 3` | Bilješke preživljavaju nadogradnju, brisanje knjige ih briše, export/import ih vraća |
+| 9.2 | Kalendar kupljenih/pročitanih knjiga + statistika po mjesecima (klik na "Library"/"Read" na Home) | Dogovoreno: "Purchased"/"Read" iznad kalendara, dan = naslovnica + "+N", spisak dana odozdo, stupci ispod kalendara (vlastiti `View`), godina prati kalendar |
 ## Faza 8 – Moguće dalje učenje (otvoreno)
 
 Ideje za kasnije, kad budeš htio da učiš nove tehnologije na postojećem projektu:
