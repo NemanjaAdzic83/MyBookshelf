@@ -87,6 +87,15 @@ Unit tests run on the JVM, no device needed:
 They cover the pure logic: search normalization, duplicate detection, author name formatting,
 ISBN-10 ↔ ISBN-13 conversion and ISBN extraction from scanned text.
 
+Instrumented tests run every database query on a device or emulator, against an empty in-memory database:
+
+```bash
+./gradlew connectedDebugAndroidTest   # Windows: .\gradlew.bat connectedDebugAndroidTest
+```
+
+`gradle.properties` keeps the app installed after this task; without that setting Gradle uninstalls the app
+and its books are deleted. Back up your library before running tests on a device you use.
+
 ### Optional: Google Books API key
 
 Without a key Google Books may answer with HTTP 429 (too many requests); the app then falls back to Open Library.

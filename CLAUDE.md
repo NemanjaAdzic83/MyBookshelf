@@ -92,7 +92,9 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
 - Novu ispravku greške raditi TDD-om: prvo test koji pada, pa izmjena.
 - **Instrumented testovi (`app/src/androidTest`, AndroidJUnitRunner)** izvršavaju se na uređaju/emulatoru:
   `.\gradlew.bat connectedDebugAndroidTest`. `BookDao` se testira na `Room.inMemoryDatabaseBuilder` (nova prazna baza
-  po testu), nikad na `AppDatabase.getInstance()`.
+  po testu), nikad na `AppDatabase.getInstance()`. Pokriveni su svi upiti `BookDao` (`database/BookDaoTest`).
+  Novi upit u `BookDao` = novi test u `BookDaoTest`. SQL sortira binarno ("Č" iza "Z"); konačni redoslijed po autoru
+  daje `BookRepository.sortByAuthor` (srpski `Collator`).
 - **Upozorenje – podaci na uređaju:** Gradle connected testovi bez opcije
   `android.injected.androidTest.leaveApksInstalledAfterRun=true` (u `gradle.properties`) na kraju **deinstaliraju
   aplikaciju i brišu sve njene knjige** (desilo se 2026-12-08). Opcija je interna – provjeriti je poslije nadogradnje AGP-a.

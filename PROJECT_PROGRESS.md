@@ -39,7 +39,7 @@ Poslije 5.13 u projektu nema nijednog nekorištenog drawable-a, layouta, boje, s
 
 Faza 5 završena i pushovana (`bc32bd4`); 5.11 ostaje opciono.
 
-### Faza 6.1 – Unit testovi za čistu logiku (2026-12-05 – 2026-12-08, na `main`; završeno, nije pushovano)
+### Faza 6.1 – Unit testovi za čistu logiku (2026-12-05 – 2026-12-08, na `main`; završeno i pushovano)
 
 Odobreni plan (korak po korak, stati poslije svakog):
 
@@ -69,14 +69,34 @@ Stanje: 44 testa zeleno, `assembleDebug` prolazi, korisnik potvrdio na emulatoru
 Odluka u 6.1.3: prezime u aplikaciji nikad nije `null` (obavezno u formi, import preskače, API daje "Unknown author"),
 ali je `Book` ipak popravljen (opcija A) da metode ne zavise od toga odakle podaci dolaze.
 
+### Faza 6.2 – Instrumented testovi za `BookDao` (2026-12-08, na `main`; završeno i pushovano)
+
+| Korak | Šta | Stanje / commit |
+|---|---|---|
+| 6.2.1 | `AndroidJUnitRunner`, `androidx.test.ext:junit:1.1.5`, `androidx.test:runner:1.5.2`; `BookDaoTest` na in-memory bazi + prvi test | ✅ `331c949` |
+| – | **Incident:** prvo pokretanje `connectedDebugAndroidTest` deinstaliralo aplikaciju sa emulatora → izbrisane knjige (demo podaci, vraćaju se importom `demo-backup.zip`). Zaštita: `android.injected.androidTest.leaveApksInstalledAfterRun=true` u `gradle.properties`, provjereno (probni fajl preživio drugo pokretanje) | ✅ `331c949` |
+| 6.2.2 | Biblioteka / wishlist: nedavne (max 12, najnovije prve), wishlist, brojači, prazna baza | ✅ `c715e47` |
+| 6.2.3 | `moveToLibrary` / `moveToWishlist` (briše `is_read` i `read_date`, mijenja samo tu knjigu) | ✅ `c715e47` |
+| 6.2.4 | Žanrovi: `getAllGenres` (bez wishliste, `null`/`""`, `DISTINCT`, sortirano), `getLibraryBooksByGenre` | ✅ `c715e47` (korisnik odlučio da testove piše Claude) |
+| 6.2.5 | `setRead`, `getReadCount`, `setReadDate`, `updateBook`, `deleteBook`, `REPLACE`, SQL sortiranje | ✅ `c715e47` |
+| 6.2.6 | Dokumentacija | ✅ |
+
+Stanje: 22 instrumented testa + 44 unit testa zeleno. Svi upiti `BookDao` pokriveni, nijedan test nije našao grešku u SQL-u.
+
+Nalazi koji čekaju odluku (upisani u `PROJECT_PLAN.md`):
+- **Žanr pri importu se ne provjerava** (`BackupManager:255`) – tuđi/izmijenjeni backup može unijeti `" "` ili `"Roman"`,
+  suprotno pravilu iz `CLAUDE.md`. Prijedlog: žanr koji nije u `ALL_GENRES` → `null`, uz unit test (uz 6.4).
+- **Srpsko sortiranje** (`BookRepository.sortByAuthor`, `Collator` "sr") nije testirano – SQL sortira binarno ("Č" iza "Z").
+  Prijedlog: izdvojiti komparator u čistu klasu + unit test.
+
 ## Trenutni zadatak
 
-Nema – faza 6.1 završena. Čeka odobrenje za `git push` (9 commitova faze 6.1).
+Nema – faza 6.2 završena i pushovana (2026-12-08). Sljedeće: plan za fazu 6.3 (migracije).
 
 ## Naredni koraci
 
-1. `git push` (uz odobrenje)
-2. Faza 6.2–6.4 (instrumented testovi `BookDao`, migracije, backup)
+1. Korisnik vraća knjige na emulator importom `demo-backup.zip`
+2. Faza 6.3 (migracije) i 6.4 (backup round-trip + provjera žanra pri importu); 6.5 (srpsko sortiranje)
 3. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
 4. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
