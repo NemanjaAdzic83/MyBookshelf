@@ -125,25 +125,32 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     }
 
+    static final String DATABASE_NAME = "personal_library.db";
+
     public static AppDatabase getInstance(Context ctx) {
         if (instance == null) {
             synchronized (AppDatabase.class) {
                 if (instance == null) {
-                    instance = Room.databaseBuilder(
-                            ctx.getApplicationContext(),
-                            AppDatabase.class,
-                            "personal_library.db")
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5)
-                            .addCallback(new RoomDatabase.Callback() {
-                                @Override public void onOpen(@NonNull SupportSQLiteDatabase db) {
-                                    super.onOpen(db);
-                                    migrateGenres(db);
-                                }
-                            })
-                            .build();
+                    instance = build(ctx, DATABASE_NAME);
                 }
             }
         }
         return instance;
+    }
+
+    /**
+     * Opens the database file with all migrations and the genre conversion. getInstance() uses it for
+     * the app's own file; migration tests use it with their own test file, never DATABASE_NAME.
+     */
+    static AppDatabase build(Context ctx, String fileName) {
+        return Room.databaseBuilder(ctx.getApplicationContext(), AppDatabase.class, fileName)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addCallback(new RoomDatabase.Callback() {
+                    @Override public void onOpen(@NonNull SupportSQLiteDatabase db) {
+                        super.onOpen(db);
+                        migrateGenres(db);
+                    }
+                })
+                .build();
     }
 }
