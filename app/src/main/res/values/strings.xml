@@ -175,6 +175,16 @@
     <string name="note_quote_mark" translatable="false">❝</string>
     <string name="note_page">p. %1$d</string>
     <string name="note_meta">%1$s · %2$s</string>
+    <string name="note_new">New note</string>
+    <string name="note_edit">Edit note</string>
+    <string name="note_text_hint">Note or quote</string>
+    <string name="note_page_hint">Page</string>
+    <string name="note_quote">Quote</string>
+    <string name="note_save">Save</string>
+    <string name="note_error_text">Write something first</string>
+    <string name="note_error_page">Enter a page number greater than 0</string>
+    <string name="note_delete_title">Delete note</string>
+    <string name="note_delete_message">Delete this note? This cannot be undone.</string>
 
     <string name="add_book_section_details">MORE DETAILS (optional)</string>
     <string name="publisher_hint">Publisher</string>

@@ -23,6 +23,7 @@ import com.personallibrary.adapters.MoreByAuthorAdapter;
 import com.personallibrary.databinding.ActivityBookDetailBinding;
 import com.personallibrary.databinding.ItemInfoRowBinding;
 import com.personallibrary.databinding.ItemNoteBinding;
+import com.personallibrary.fragments.NoteSheet;
 import com.personallibrary.models.Book;
 import com.personallibrary.models.Note;
 import com.personallibrary.utils.BookDates;
@@ -73,6 +74,7 @@ public class BookDetailActivity extends AppCompatActivity {
         viewModel.getBook().observe(this, this::bindBook);
         viewModel.getMoreByAuthor().observe(this, this::bindMoreByAuthor);
         viewModel.getNotes().observe(this, this::bindNotes);
+        binding.btnAddNote.setOnClickListener(v -> NoteSheet.showNew(getSupportFragmentManager(), bookId));
         viewModel.getOpSuccess().observe(this, ok -> { if (ok != null && ok) finish(); });
         viewModel.loadBook(bookId);
     }
@@ -221,6 +223,7 @@ public class BookDetailActivity extends AppCompatActivity {
             row.tvNoteMeta.setText(note.getPage() > 0
                     ? getString(R.string.note_meta, getString(R.string.note_page, note.getPage()), date)
                     : date);
+            row.getRoot().setOnClickListener(v -> NoteSheet.showEdit(getSupportFragmentManager(), note));
             binding.notesContainer.addView(row.getRoot());
         }
     }
