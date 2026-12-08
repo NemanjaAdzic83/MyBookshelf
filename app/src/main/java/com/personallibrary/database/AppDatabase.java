@@ -102,26 +102,17 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
-    // Earlier versions stored genre names in Serbian (Latin and Cyrillic). Same order as GenreConstants.ALL_GENRES.
-    private static final String[] OLD_LATIN_GENRES = {
-        "Roman", "Naučna fantastika", "Fantazija", "Misterija / Triler",
-        "Historija", "Biografija", "Naučna literatura", "Tehnika / IT",
-        "Filozofija", "Poezija", "Putopis", "Dječija književnost"
-    };
-    private static final String[] OLD_CYRILLIC_GENRES = {
-        "Роман", "Научна фантастика", "Фантазија", "Мистерија / Трилер",
-        "Хисторија", "Биографија", "Научна литература", "Техника / ИТ",
-        "Филозофија", "Поезија", "Путопис", "Дјечија књижевност"
-    };
-
-    /** Converts old Serbian genre names to the current English ones on every open (harmless to repeat). */
+    /**
+     * Converts old Serbian genre names (GenreConstants.OLD_*_GENRES) to the current English ones
+     * on every open (harmless to repeat).
+     */
     private static void migrateGenres(SupportSQLiteDatabase db) {
         List<String> current = GenreConstants.ALL_GENRES;
         for (int i = 0; i < current.size(); i++) {
-            if (i < OLD_LATIN_GENRES.length)
-                db.execSQL("UPDATE books SET genre = ? WHERE genre = ?", new Object[]{current.get(i), OLD_LATIN_GENRES[i]});
-            if (i < OLD_CYRILLIC_GENRES.length)
-                db.execSQL("UPDATE books SET genre = ? WHERE genre = ?", new Object[]{current.get(i), OLD_CYRILLIC_GENRES[i]});
+            db.execSQL("UPDATE books SET genre = ? WHERE genre = ?",
+                    new Object[]{current.get(i), GenreConstants.OLD_LATIN_GENRES.get(i)});
+            db.execSQL("UPDATE books SET genre = ? WHERE genre = ?",
+                    new Object[]{current.get(i), GenreConstants.OLD_CYRILLIC_GENRES.get(i)});
         }
     }
 

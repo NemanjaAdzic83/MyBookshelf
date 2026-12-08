@@ -32,6 +32,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -387,6 +388,28 @@ public class BackupManagerTest {
 
         assertImportFails(zipOf(root.toString(), "covers/0.jpg"),
                 "This backup was made by a newer version of the app");
+    }
+
+    @Test
+    public void import_storesOnlyKnownGenres() throws Exception {
+        // rule: a stored genre is always one of GenreConstants.ALL_GENRES (or none)
+        JSONObject blank = entry("Blank genre", "A");
+        blank.put("genre", " ");
+        JSONObject unknown = entry("Unknown genre", "B");
+        unknown.put("genre", "Horror");
+        JSONObject oldName = entry("Old Serbian name", "C");
+        oldName.put("genre", "Poezija");
+        JSONObject sloppy = entry("Lowercase with spaces", "D");
+        sloppy.put("genre", " fantasy ");
+
+        BackupManager.Result result = importInto(dbB, coversB, zipOf(backupJson(blank, unknown, oldName, sloppy)));
+
+        assertEquals(4, result.count);                       // the books are imported, only bad genres are dropped
+        assertNull(findByTitle(dbB, "Blank genre").getGenre());
+        assertNull(findByTitle(dbB, "Unknown genre").getGenre());
+        assertEquals("Poetry", findByTitle(dbB, "Old Serbian name").getGenre());
+        assertEquals("Fantasy", findByTitle(dbB, "Lowercase with spaces").getGenre());
+        assertEquals(Arrays.asList("Fantasy", "Poetry"), dbB.bookDao().getAllGenres());   // no blank chip
     }
 
     @Test

@@ -271,7 +271,8 @@ public final class BackupManager {
                     b.setTitle(title);
                     b.setAuthorFirstName(o.optString("authorFirstName", "").trim());
                     b.setAuthorLastName(last);
-                    b.setGenre(o.has("genre") ? o.optString("genre") : null);
+                    // only a known genre is stored (old Serbian names are translated); anything else -> no genre
+                    b.setGenre(GenreConstants.normalize(o.has("genre") ? o.optString("genre") : null));
                     boolean wish = o.optBoolean("inWishlist", false);
                     b.setInWishlist(wish);
                     b.setRead(!wish && o.optBoolean("read", false));
