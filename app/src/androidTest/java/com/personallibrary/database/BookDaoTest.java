@@ -5,8 +5,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import android.content.Context;
+import android.database.sqlite.SQLiteConstraintException;
 
 import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
@@ -307,16 +309,20 @@ public class BookDaoTest {
     }
 
     @Test
-    public void insertBook_withExistingId_replacesRow() {
-        // OnConflictStrategy.REPLACE: inserting a book with an id that exists overwrites that row
+    public void insertBook_withExistingId_throwsAndKeepsRow() {
+        // insertBook is only for new books: an existing id must not overwrite the row (see BookDao)
         int id = insert("Original", false, 100L);
         Book replacement = dao.getBookById(id);
         replacement.setTitle("Replacement");
 
-        long returnedId = dao.insertBook(replacement);
+        try {
+            dao.insertBook(replacement);
+            fail("insertBook with an existing id must throw");
+        } catch (SQLiteConstraintException expected) {
+            // ok
+        }
 
-        assertEquals(id, returnedId);
-        assertEquals("Replacement", dao.getBookById(id).getTitle());
+        assertEquals("Original", dao.getBookById(id).getTitle());
         assertEquals(1, dao.getLibraryCount());
     }
 

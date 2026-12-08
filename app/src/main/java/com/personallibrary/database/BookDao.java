@@ -3,7 +3,6 @@ package com.personallibrary.database;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
@@ -14,7 +13,10 @@ import java.util.List;
 @Dao
 public interface BookDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // Only for new books (id = 0). Default strategy ABORT: an existing id throws instead of being replaced -
+    // REPLACE would delete the old row and ON DELETE CASCADE would silently delete the book's notes.
+    // Changing a book goes through updateBook.
+    @Insert
     long insertBook(Book book);
 
     @Update
