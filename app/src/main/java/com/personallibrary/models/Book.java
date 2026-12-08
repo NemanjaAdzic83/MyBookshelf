@@ -160,16 +160,23 @@ public class Book {
         this.readDate = readDate;
     }
 
+    /** "Ivo Andrić"; a missing (null or empty) part is left out, never shown as "null". */
     public String getFullAuthorName() {
-        if (authorFirstName == null || authorFirstName.isEmpty())
-            return authorLastName != null ? authorLastName : "";
-        return authorFirstName + " " + authorLastName;
+        return joinNames(authorFirstName, authorLastName, " ");
     }
 
+    /** "Andrić, Ivo"; a missing (null or empty) part is left out, never shown as "null". */
     public String getAuthorLastFirst() {
-        if (authorFirstName == null || authorFirstName.isEmpty())
-            return authorLastName != null ? authorLastName : "";
-        return authorLastName + ", " + authorFirstName;
+        return joinNames(authorLastName, authorFirstName, ", ");
+    }
+
+    private static String joinNames(String first, String second, String separator) {
+        boolean hasFirst = first != null && !first.isEmpty();
+        boolean hasSecond = second != null && !second.isEmpty();
+        if (hasFirst && hasSecond) return first + separator + second;
+        if (hasFirst) return first;
+        if (hasSecond) return second;
+        return "";
     }
 
     public boolean hasGenre() {
