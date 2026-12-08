@@ -47,7 +47,9 @@ Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragment
 ## Posebna pravila i konvencije
 
 - **Tekst za korisnika** je na engleskom i ide u `res/values/strings.xml`. Nazivi žanrova su u `GenreConstants.ALL_GENRES`.
-- **Žanr** u bazi mora biti tačno jedna vrijednost iz `GenreConstants.ALL_GENRES` (stari srpski nazivi se mapiraju u migraciji).
+- **Žanr** u bazi mora biti tačno jedna vrijednost iz `GenreConstants.ALL_GENRES` ili `null`. Pravilo je
+  `GenreConstants.normalize()` (trenutni ili stari srpski naziv → `ALL_GENRES`, ostalo → `null`); koristi ga import,
+  a `migrateGenres` pri otvaranju baze mapira stare nazive (`OLD_LATIN_GENRES`, `OLD_CYRILLIC_GENRES`, po poziciji).
 - **Duplikat knjige** = isti naslov + isto prezime autora, bez obzira na velika/mala slova, razmake na krajevima i dijakritike
   ("Andrić" = "Andric"), isto pravilo kao pretraga. Važi za ručni unos, izmjenu i import (`BookMatcher.isSameBook`).
 - **Knjiga u wishlisti ne može biti pročitana** (`is_read = 0`, `read_date = 0`).
@@ -59,6 +61,8 @@ Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragment
   Migracije se testiraju na `migration-test.db` preko `AppDatabase.build(ctx, fileName)`, upiti na in-memory bazi.
 - **Backup format:** ZIP sa `books.json` (`format: "MyBookshelfBackup"`, `version: 2`) i `covers/N.jpg`.
   Import samo dodaje knjige, nikad ne briše ni ne prepisuje. Imena fajlova iz ZIP-a se ne koriste kao putanje (zip slip).
+  Logika je u `BackupManager.writeBackup` / `readBackup` (baza, folder naslovnica i stream kao parametri);
+  `exportTo` / `importFrom` im daju pravu bazu i `filesDir/covers`. Promjena formata = novi test u `BackupManagerTest`.
 - **Naslovnice:** uvijek učitavati preko `CoverLoader` (otkazuje stare Glide zahtjeve u recikliranim redovima).
   Web naslovnice moraju biti `https` – `usesCleartextTraffic="false"`.
 - **Google Books API ključ** je u `local.properties` (`GOOGLE_BOOKS_API_KEY`), nikad u Git-u.
@@ -87,7 +91,7 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
 
 - **Unit testovi (JVM, JUnit 4.13.2)** u `app/src/test/java/com/personallibrary/`, isti paket kao klasa koja se testira
   (potrebno za package-private metode). Pokretanje: `.\gradlew.bat testDebugUnitTest` ili zelena strelica u Android Studiju.
-  Pokriveno: `GenreConstants`, `BookMatcher` (pretraga, duplikat, isti autor), `Book` (ime autora),
+  Pokriveno: `GenreConstants` (lista, `normalize`), `BookMatcher` (pretraga, duplikat, isti autor), `Book` (ime autora),
   `GoogleBooksApiClient.alternateForm()`, `ScannerViewModel.extractIsbn()`.
 - **Pravilo:** logika koja se testira mora biti u klasi bez Android zavisnosti (npr. `utils/BookMatcher`).
   Klase sa `Handler(Looper.getMainLooper())` u `static` polju (`BookRepository`) ne mogu se učitati u JVM testu
@@ -104,6 +108,9 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
   Room pri otvaranju poredi šemu sa `Book.java` i baca `Migration didn't properly handle` ako se razlikuju.
   Šeme v3/v4 su iz Gita, v1/v2 rekonstruisane iz `MIGRATION_1_2`. Pokriveno i pretvaranje starih srpskih žanrova
   (`migrateGenres`, radi pri svakom otvaranju) – redoslijed `ALL_GENRES` se zato ne smije mijenjati.
+- **`utils/BackupManagerTest`** simulira dva telefona: dvije in-memory baze i dva privremena foldera u `cacheDir`,
+  ZIP u memoriji. Pokriva round-trip svih polja i naslovnica, duplikate, neispravne fajlove (bez ostataka), noviju verziju,
+  žanrove i zip slip. U `androidTest` koristiti samo API dostupan na `minSdk 24` (npr. ne `java.nio.file.Files`).
 - **Upozorenje – podaci na uređaju:** Gradle connected testovi bez opcije
   `android.injected.androidTest.leaveApksInstalledAfterRun=true` (u `gradle.properties`) na kraju **deinstaliraju
   aplikaciju i brišu sve njene knjige** (desilo se 2026-12-08). Opcija je interna – provjeriti je poslije nadogradnje AGP-a.

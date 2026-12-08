@@ -85,11 +85,12 @@ Unit tests run on the JVM, no device needed:
 ```
 
 They cover the pure logic: search normalization, duplicate detection, author name formatting,
-ISBN-10 ↔ ISBN-13 conversion and ISBN extraction from scanned text.
+ISBN-10 ↔ ISBN-13 conversion, ISBN extraction from scanned text and genre names.
 
 Instrumented tests run on a device or emulator. They check every database query (on an empty in-memory
-database) and every schema migration: a database from each older app version (v1–v4) is opened with the current
-code and must keep all books. The current schema is exported to `app/schemas/`.
+database), every schema migration (a database from each older app version, v1–v4, is opened with the current
+code and must keep all books) and the backup: export then import restores every book and cover, and broken or
+foreign files are rejected without leaving anything behind. The current schema is exported to `app/schemas/`.
 
 ```bash
 ./gradlew connectedDebugAndroidTest   # Windows: .\gradlew.bat connectedDebugAndroidTest

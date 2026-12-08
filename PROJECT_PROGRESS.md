@@ -86,6 +86,7 @@ Stanje: 22 instrumented testa + 44 unit testa zeleno. Svi upiti `BookDao` pokriv
 Nalazi koji čekaju odluku (upisani u `PROJECT_PLAN.md`):
 - **Žanr pri importu se ne provjerava** (`BackupManager:255`) – tuđi/izmijenjeni backup može unijeti `" "` ili `"Roman"`,
   suprotno pravilu iz `CLAUDE.md`. Prijedlog: žanr koji nije u `ALL_GENRES` → `null`, uz unit test (uz 6.4).
+  → **Riješeno u 6.4.4** (`cae3256`, `GenreConstants.normalize()`).
 - **Srpsko sortiranje** (`BookRepository.sortByAuthor`, `Collator` "sr") nije testirano – SQL sortira binarno ("Č" iza "Z").
   Prijedlog: izdvojiti komparator u čistu klasu + unit test.
 
@@ -106,13 +107,30 @@ Stanje: 30 instrumented (22 `BookDaoTest` + 8 `MigrationTest`) + 44 unit testa z
 Napomena: import starog backupa sa srpskim žanrom (npr. "Poezija") popravlja se pri sljedećem otvaranju baze;
 nalaz o importu ostaje samo za vrijednosti kojih nema ni u staroj ni u novoj listi (`" "`, `"Horror"`).
 
+### Faza 6.4 – Testovi backupa (2026-12-08, na `main`; završeno i pushovano)
+
+Odluke: jezgro `BackupManager` izdvojeno (`writeBackup` / `readBackup` sa bazom, folderom i streamom kao parametrima);
+žanrovi – opcija A: `GenreConstants.normalize()` (stari srpski nazivi se prevode, nepoznat/prazan → `null`, knjiga se ipak uvozi).
+
+| Korak | Šta | Stanje / commit |
+|---|---|---|
+| 6.4.1 | Refaktorisanje `BackupManager` – javni API isti | ✅ `1938e3a`, korisnik provjerio export/import na emulatoru |
+| 6.4.2 | `BackupManagerTest`: round-trip svih polja, lokalna naslovnica bajt po bajt, `books.json` prvi u ZIP-u, prazna biblioteka | ✅ `55a03b6` |
+| 6.4.3 | Pravila importa: duplikati (u bazi, u fajlu, drugi import), wishlist nije pročitana, bez naslova/prezimena, neispravan fajl bez ostataka, novija verzija, zip slip | ✅ `55a03b6` |
+| 6.4.4 | TDD `GenreConstants.normalize()` (7 unit testova), stari nazivi premješteni iz `AppDatabase`, import ih koristi (+1 instrumented, provjereno da pada bez izmjene) | ✅ `cae3256` |
+| 6.4.5 | Dokumentacija | ✅ |
+
+Napomena: prva verzija testa koristila `java.nio.file.Files` (API 26) – zamijenjeno, jer je `minSdk 24`.
+Stanje: 45 instrumented (22 `BookDaoTest` + 8 `MigrationTest` + 15 `BackupManagerTest`) + 51 unit test zeleno.
+`BackupManager` nije imao grešku; jedini nalaz (žanr pri importu) je riješen u 6.4.4.
+
 ## Trenutni zadatak
 
-Nema – faza 6.3 završena i pushovana (2026-12-08). Sljedeće: plan za fazu 6.4 (backup).
+Nema – faza 6.4 završena i pushovana (2026-12-08). Sljedeće: plan za 6.5 (srpsko sortiranje).
 
 ## Naredni koraci
 
-1. Faza 6.4 (backup round-trip + provjera žanra pri importu); 6.5 (srpsko sortiranje)
+1. 6.5 (srpsko sortiranje u čistu klasu + unit test)
 2. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
 3. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
