@@ -41,10 +41,10 @@ public class BookDetailActivity extends AppCompatActivity {
     private MoreByAuthorAdapter moreAdapter;
     private int bookId = -1;
 
-    // After returning from the edit screen (saved or not) reload the book to show new values
+    // Opens the edit screen. No reload in the result: onRestart() reloads the book on every return.
     private final ActivityResultLauncher<Intent> editLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
-                    result -> { if (bookId != -1) viewModel.loadBook(bookId); });
+                    result -> { });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +77,17 @@ public class BookDetailActivity extends AppCompatActivity {
         binding.btnAddNote.setOnClickListener(v -> NoteSheet.showNew(getSupportFragmentManager(), bookId));
         viewModel.getOpSuccess().observe(this, ok -> { if (ok != null && ok) finish(); });
         viewModel.loadBook(bookId);
+    }
+
+    /**
+     * Back on this screen after another one (edit screen, another detail screen...): show fresh data.
+     * The book may have been changed or deleted there; bindBook(null) then closes this screen, so no
+     * action (e.g. adding a note) can be done on a book that no longer exists. Not called on the first start.
+     */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (bookId != -1) viewModel.loadBook(bookId);
     }
 
     // ----- toolbar menu: pencil (edit) + three dots (delete) -----

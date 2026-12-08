@@ -1,6 +1,7 @@
 package com.personallibrary.repository;
 
 import android.app.Application;
+import android.database.sqlite.SQLiteConstraintException;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -246,9 +247,19 @@ public class BookRepository {
         async(() -> noteDao.getNotesForBook(bookId), cb);
     }
 
-    /** Saves a new note (id = 0); the result is its new id. */
+    /**
+     * Saves a new note (id = 0); the result is its new id, or -1 if the book no longer exists
+     * (deleted on another screen: the foreign key refuses the note). Without the catch the exception
+     * would end the background thread and crash the app.
+     */
     public void addNote(Note note, Callback<Long> cb) {
-        async(() -> noteDao.insert(note), cb);
+        async(() -> {
+            try {
+                return noteDao.insert(note);
+            } catch (SQLiteConstraintException e) {
+                return -1L;
+            }
+        }, cb);
     }
 
     public void updateNote(Note note, Callback<Boolean> cb) {

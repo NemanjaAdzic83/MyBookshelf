@@ -174,6 +174,22 @@ public class NoteDaoTest {
     }
 
     @Test
+    public void insertNoteForMissingBook_throws() {
+        // the foreign key refuses a note for a book that does not exist (e.g. deleted on another screen);
+        // BookRepository.addNote must catch this, otherwise the background thread crashes the app
+        int bookId = insertBook("Dune");
+        books.deleteBook(books.getBookById(bookId));
+
+        try {
+            insertNote(bookId, "orphan", 1);
+            fail("a note for a deleted book must be refused");
+        } catch (SQLiteConstraintException expected) {
+            // ok
+        }
+        assertTrue(notes.getNotesForBook(bookId).isEmpty());
+    }
+
+    @Test
     public void moveBookToWishlistAndBack_keepsNotes() {
         int bookId = insertBook("Dune");
         insertNote(bookId, "keep me", 1);
