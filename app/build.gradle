@@ -18,6 +18,14 @@ android {
 
         // Runs the instrumented tests (app/src/androidTest) on a device or emulator
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Room writes the database schema of every version to app/schemas (kept in Git),
+        // so future migrations can be checked against the exact old schema
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
     }
 
     buildTypes {

@@ -20,7 +20,8 @@ Sve se čuva lokalno (offline-first), internet treba samo za pretragu po ISBN-u 
   preuzeti biblioteke (`PKIX path building failed`).
 - **UI:** XML layouti + ViewBinding, ConstraintLayout, Material 3 (`Theme.Material3.DayNight`, svijetla + tamna tema)
 - **Arhitektura:** MVVM – ViewModel + LiveData
-- **Baza:** Room (SQLite), trenutno **verzija 5**, `exportSchema = false`
+- **Baza:** Room (SQLite), trenutno **verzija 5**, `exportSchema = true` – šema svake verzije u `app/schemas/` (ide u Git;
+  stare v1–v4 nisu sačuvane jer je ranije bilo `false`)
 - **Mreža:** OkHttp (Google Books API, Open Library)
 - **Slike:** Glide (preko `utils/CoverLoader`)
 - **Skeniranje:** ZXing (`zxing-android-embedded`)

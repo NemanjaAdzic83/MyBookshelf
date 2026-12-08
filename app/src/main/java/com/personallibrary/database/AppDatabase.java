@@ -23,7 +23,7 @@ import java.util.List;
  * Korisnici koji imaju v2 bazu zadržavaju sve podatke osim
  * kolone rating koja se briše bez gubitka knjiga.
  */
-@Database(entities = {Book.class}, version = 5, exportSchema = false)
+@Database(entities = {Book.class}, version = 5, exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase instance;
