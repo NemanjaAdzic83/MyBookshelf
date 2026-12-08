@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Book detail (Paper & Ink). Root stays a CoordinatorLayout: CollapsingToolbarLayout /
      AppBarLayout / ScrollingViewBehavior only work inside it. When the page scrolls up, the cover
-     scrolls away and the toolbar keeps the book title on a paper-colored bar. -->
+     scrolls away and the toolbar keeps the book title on a paper-colored bar.
+     titleCollapseMode="fade": the toolbar title appears together with the paper bar (scrim),
+     never earlier, so it is not drawn over the cover while the cover is still under the toolbar. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -22,7 +24,8 @@
             app:collapsedTitleTextColor="@color/text_primary"
             app:contentScrim="@color/background"
             app:expandedTitleTextColor="@android:color/transparent"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed">
+            app:layout_scrollFlags="scroll|exitUntilCollapsed"
+            app:titleCollapseMode="fade">
 
             <!-- Cover on the paper background, with a soft warm shadow -->
             <androidx.cardview.widget.CardView
