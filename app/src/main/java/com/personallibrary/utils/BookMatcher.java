@@ -26,19 +26,20 @@ public final class BookMatcher {
 
     /**
      * Duplicate rule used by manual entry, editing and backup import: same title and same author
-     * last name, ignoring case and surrounding spaces. The first name is not compared.
+     * last name, ignoring case, surrounding spaces and diacritics. The first name is not compared.
      */
     public static boolean isSameBook(Book book, String title, String lastName) {
         return sameText(book.getTitle(), title) && sameText(book.getAuthorLastName(), lastName);
     }
 
-    /** "More by this author": same first and last name, ignoring case and surrounding spaces. */
+    /** "More by this author": same first and last name, ignoring case, surrounding spaces and diacritics. */
     public static boolean isSameAuthor(Book a, Book b) {
         return sameText(a.getAuthorLastName(), b.getAuthorLastName())
                 && sameText(a.getAuthorFirstName(), b.getAuthorFirstName());
     }
 
+    /** Same rule as search: case, surrounding spaces and diacritics are ignored ("Andrić" = "andric"). */
     private static boolean sameText(String a, String b) {
-        return (a == null ? "" : a.trim()).equalsIgnoreCase(b == null ? "" : b.trim());
+        return normalizeForSearch(a).equals(normalizeForSearch(b));
     }
 }

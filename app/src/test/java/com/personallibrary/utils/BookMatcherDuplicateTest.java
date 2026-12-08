@@ -9,7 +9,7 @@ import org.junit.Test;
 
 /**
  * Duplicate rule: same title + same author last name. Same author: same first + last name.
- * Both ignore case and surrounding spaces.
+ * Both ignore case, surrounding spaces and diacritics (same as search).
  */
 public class BookMatcherDuplicateTest {
 
@@ -37,6 +37,14 @@ public class BookMatcherDuplicateTest {
     }
 
     @Test
+    public void isSameBook_ignoresDiacritics() {
+        // typed on a keyboard without local letters: "Andric" is the same author as "Andrić"
+        assertTrue(BookMatcher.isSameBook(book("The Bridge on the Drina", "Ivo", "Andrić"),
+                "The Bridge on the Drina", "Andric"));
+        assertTrue(BookMatcher.isSameBook(book("Čarobnjak", "", "Đurić"), "carobnjak", "Duric"));
+    }
+
+    @Test
     public void isSameBook_ignoresFirstName() {
         // only the last name is compared, so "John Tolkien" counts as the same author
         assertTrue(BookMatcher.isSameBook(book("The Hobbit", "John", "Tolkien"), "The Hobbit", "Tolkien"));
@@ -56,6 +64,12 @@ public class BookMatcherDuplicateTest {
     public void isSameAuthor_sameFirstAndLastNameIgnoringCase_returnsTrue() {
         assertTrue(BookMatcher.isSameAuthor(book("The Hobbit", "J. R. R.", "Tolkien"),
                 book("The Silmarillion", "j. r. r. ", "TOLKIEN")));
+    }
+
+    @Test
+    public void isSameAuthor_ignoresDiacritics() {
+        assertTrue(BookMatcher.isSameAuthor(book("Na Drini ćuprija", "Ivo", "Andrić"),
+                book("The Bridge on the Drina", "Ivo", "Andric")));
     }
 
     @Test
