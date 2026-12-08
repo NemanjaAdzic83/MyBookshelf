@@ -138,20 +138,55 @@ v6 samo za bilješke (ISBN ostaje za 7.1); `insertBook` više ne koristi REPLACE
 | 4 | Repozitorij, ViewModel, sekcija "Notes" na detaljima, `BookDates.formatInstant` | ✅ `0accf79`, provjereno na emulatoru |
 | 5 | `NoteSheet` (BottomSheetDialogFragment): dodavanje, izmjena, brisanje uz potvrdu, zaštita nesačuvanog teksta, rotacija | ✅ `1f50104`, provjereno na emulatoru |
 | 6 | Backup `version: 3` sa nizom `notes`; 5 novih testova u `BackupManagerTest` | ✅ `0b22e60` |
-| 7 | Dokumentacija | ✅ |
+| 7 | Dokumentacija | ✅ `aa65b24` |
 
 Stanje: 61 instrumented (22 `BookDaoTest` + 10 `NoteDaoTest` + 9 `MigrationTest` + 20 `BackupManagerTest`) + 57 unit testova zeleno.
 
+Pregled cijele funkcije (2026-12-08, svježi agent-recenzent, `84d5f9b..aa65b24`): "spremno uz ispravke", bez kritičnih nalaza.
+- Važan nalaz ✅ `762314c`: zastarjeli ekran detalja (knjiga obrisana u drugoj kopiji ekrana) → "+ Add" rušio aplikaciju
+  (strani ključ baca `SQLiteConstraintException` na pozadinskoj niti). Ispravka: `BookDetailActivity.onRestart()` ponovo učitava
+  knjigu (obrisana → ekran se zatvara), `BookRepository.addNote` hvata izuzetak (-1); test `insertNoteForMissingBook_throws`.
+  Provjereno na emulatoru. Stanje: 62 instrumented + 57 unit zeleno.
+- Sitni nalazi – **dogovoreno da se ispravljaju** (sljedeći korak):
+  2. dupli brzi klik na Save može upisati bilješku dvaput → isključiti dugme poslije prvog klika (`NoteSheet.save`)
+  4. dugme Delete (text stil, `error` boja) dodati u pravilo o dugmadi u `CLAUDE.md` (destruktivna sporedna akcija)
+  5. "No notes yet" kratko bljesne → `tv_notes_empty` `gone` u XML-u, `bindNotes` odlučuje
+  6. čitač ekrana ne razlikuje citat → opis reda "Quote: …" (`item_note`, `bindNotes`)
+  7. backup: `"text": null` postaje bilješka "null" → `o.isNull("text") ? null : ...` u `BackupManager.addNotes` + test (TDD)
+  9. dokumentacija: prazan red prije "## Faza 8" u `PROJECT_PLAN.md`; u `CLAUDE.md` tok podataka bez `NoteDao` i pravilo
+     "novi upit u `NoteDao` = novi test u `NoteDaoTest`"
+- Ostavljeno (poznato, sitno): potvrda brisanja bilješke nestane pri rotaciji (isto u cijeloj aplikaciji); dvije bilješke sa istom
+  milisekundom mogu zamijeniti mjesta poslije importa. Ideja za kasnije: dijalog za brisanje knjige da kaže da se brišu i bilješke.
+
+### Faza 9.2 – Kalendar i statistika: dogovor iz razgovora (2026-12-08, dizajn još nije zapisan)
+
+- Klik na "Library" ili "Read" na Home kartici otvara novi ekran `CalendarActivity` (izbor prikaza kao `Intent` extra);
+  donja navigacija se ne mijenja.
+- Iznad kalendara prekidač **"Purchased" | "Read"** (tekst na engleskom, pravilo projekta).
+- Dan sa knjigom = naslovnica; više knjiga isti dan = prva naslovnica + oznaka "+N" (skica 1A).
+- Klik na dan sa jednom knjigom → detalji knjige; sa više knjiga → spisak odozdo (bottom sheet) → klik → detalji.
+- Statistika **ispod kalendara** na istom ekranu (skica 2A): stupci po mjesecima za godinu + ukupno; prati izbor
+  Purchased/Read (teal/terakota); godina statistike prati mjesec u kalendaru.
+- Tehnika: kalendar = vlastita mreža (`RecyclerView` + `GridLayoutManager(7)`, naslovnice preko `CoverLoader`);
+  stupci = vlastiti `View` sa `onDraw()` (bez biblioteka, bez Kotlina, bez `jitpack`).
+- Podaci: upit u `BookDao` za godinu (+ test u `BookDaoTest`); grupisanje po danu/mjesecu u čistoj klasi
+  (npr. `utils/BookCalendar`) sa unit testovima. Knjige bez datuma kupovine se ne prikazuju u "Purchased",
+  ispod stubaca red "N books without purchase date"; wishlist knjige se ne računaju.
+- Skice (privremeno): `C:\Users\Nemanja\AppData\Local\Temp\claude\s\427897383165\scratchpad\kalendar-skice.html`.
+
 ## Trenutni zadatak
 
-Bilješke (9.1) završene na `main`, čekaju push. Sljedeće: dizajn kalendara sa statistikom (9.2).
+Bilješke (9.1) na `main` (10 commitova, `29c08e1`..`762314c`), **nisu pushovane**. Pregled urađen, važan nalaz ispravljen.
+Sljedeće (2026-12-09): sitne ispravke iz pregleda (2, 4, 5, 6, 7, 9 – vidi 9.1 iznad), jedna po jedna uz odobrenje;
+zatim push (samo uz izričito odobrenje), pa dizajn kalendara (9.2).
 
 ## Naredni koraci
 
-1. 9.2 – kalendar kupljenih/pročitanih knjiga + statistika (dizajn dogovoren u razgovoru, treba ga zapisati)
-2. 6.5 (srpsko sortiranje u čistu klasu + unit test)
-3. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
-4. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
+1. Sitne ispravke iz pregleda bilješki, pa push
+2. 9.2 – kalendar + statistika: zapisati dizajn u `docs/plans/` iz dogovora gore, pa plan i implementacija
+3. 6.5 (srpsko sortiranje u čistu klasu + unit test)
+4. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
+5. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
 ## Napomene
 
