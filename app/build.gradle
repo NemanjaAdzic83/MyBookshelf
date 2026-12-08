@@ -15,6 +15,9 @@ android {
         versionCode 1; versionName "1.0"
         buildConfigField "String", "GOOGLE_BOOKS_API_KEY",
                 "\"${localProps.getProperty('GOOGLE_BOOKS_API_KEY', '')}\""
+
+        // Runs the instrumented tests (app/src/androidTest) on a device or emulator
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -58,4 +61,8 @@ dependencies {
 
     // Local unit tests (app/src/test), run on the computer's JVM: .\gradlew.bat test
     testImplementation 'junit:junit:4.13.2'
+
+    // Instrumented tests (app/src/androidTest), run on a device: .\gradlew.bat connectedDebugAndroidTest
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
 }

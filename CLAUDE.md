@@ -90,5 +90,11 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
 - **Pravila poređenja knjiga** su samo u `BookMatcher` (`isSameBook`, `isSameAuthor`, `normalizeForSearch`) –
   ne praviti privatne kopije u repozitoriju ili `BackupManager`-u.
 - Novu ispravku greške raditi TDD-om: prvo test koji pada, pa izmjena.
-- Instrumented testovi (`app/src/androidTest`) još ne postoje – faza 6.2–6.4 u `PROJECT_PLAN.md`.
+- **Instrumented testovi (`app/src/androidTest`, AndroidJUnitRunner)** izvršavaju se na uređaju/emulatoru:
+  `.\gradlew.bat connectedDebugAndroidTest`. `BookDao` se testira na `Room.inMemoryDatabaseBuilder` (nova prazna baza
+  po testu), nikad na `AppDatabase.getInstance()`.
+- **Upozorenje – podaci na uređaju:** Gradle connected testovi bez opcije
+  `android.injected.androidTest.leaveApksInstalledAfterRun=true` (u `gradle.properties`) na kraju **deinstaliraju
+  aplikaciju i brišu sve njene knjige** (desilo se 2026-12-08). Opcija je interna – provjeriti je poslije nadogradnje AGP-a.
+  Prije pokretanja na uređaju sa važnim podacima napraviti backup.
 - Android Studio zna sam dodati Kotlin ili podići AGP na 9.x u Gradle fajlovima – to kvari build; ne prihvatati.
