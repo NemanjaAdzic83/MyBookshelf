@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.personallibrary.database.AppDatabase;
 import com.personallibrary.models.Book;
+import com.personallibrary.models.Note;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -33,6 +34,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -384,7 +386,7 @@ public class BackupManagerTest {
     @Test
     public void import_backupFromNewerAppVersion_fails() throws Exception {
         JSONObject root = new JSONObject(backupJson(entry("Dune", "Herbert")));
-        root.put("version", 3);
+        root.put("version", 4);              // this app writes version 3
 
         assertImportFails(zipOf(root.toString(), "covers/0.jpg"),
                 "This backup was made by a newer version of the app");
@@ -425,5 +427,110 @@ public class BackupManagerTest {
         assertEquals(coversB, cover.getParentFile());
         assertFalse(new File(coversB, "../../zip-slip-test.jpg").exists());
         assertFalse(new File(context.getFilesDir(), "zip-slip-test.jpg").exists());
+    }
+
+    // ---------- book notes (backup format version 3) ----------
+
+    private static final String TRICKY_TEXT = "Line 1\n„Citat“ – Ђорђе ć 😀";
+
+    private void addNote(AppDatabase db, int bookId, String text, int page, boolean quote, long createdAt) {
+        Note note = new Note();
+        note.setBookId(bookId);
+        note.setText(text);
+        note.setPage(page);
+        note.setQuote(quote);
+        note.setCreatedAt(createdAt);
+        db.noteDao().insert(note);
+    }
+
+    private static JSONObject noteJson(String text, long createdAt) throws JSONException {
+        JSONObject n = new JSONObject();
+        n.put("text", text);
+        n.put("createdAt", createdAt);
+        return n;
+    }
+
+    private static JSONObject withNotes(JSONObject book, JSONObject... notes) throws JSONException {
+        JSONArray array = new JSONArray();
+        for (JSONObject n : notes) array.put(n);
+        book.put("notes", array);
+        return book;
+    }
+
+    @Test
+    public void notesRoundTrip_keepsEveryField() throws Exception {
+        addFullLibraryBook();
+        int bookId = findByTitle(dbA, "Na Drini ćuprija").getId();
+        addNote(dbA, bookId, TRICKY_TEXT, 45, true, 1_000L);
+        addNote(dbA, bookId, "No page", 0, false, 2_000L);
+
+        importInto(dbB, coversB, export(dbA, coversA));
+
+        List<Note> notes = dbB.noteDao().getNotesForBook(findByTitle(dbB, "Na Drini ćuprija").getId());
+        assertEquals(2, notes.size());
+        Note newest = notes.get(0);                   // same order as on phone A: newest first
+        assertEquals("No page", newest.getText());
+        assertEquals(0, newest.getPage());
+        assertFalse(newest.isQuote());
+        assertEquals(2_000L, newest.getCreatedAt());
+        Note quote = notes.get(1);
+        assertEquals(TRICKY_TEXT, quote.getText());
+        assertEquals(45, quote.getPage());
+        assertTrue(quote.isQuote());
+        assertEquals(1_000L, quote.getCreatedAt());
+    }
+
+    @Test
+    public void export_bookWithoutNotes_hasNoNotesArray() throws Exception {
+        addMinimalBook();
+
+        byte[] zip = export(dbA, coversA);
+
+        try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(zip))) {
+            in.getNextEntry();                        // books.json is the first entry
+            ByteArrayOutputStream json = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) != -1) json.write(buf, 0, n);
+            JSONObject root = new JSONObject(new String(json.toByteArray(), StandardCharsets.UTF_8));
+            assertEquals(3, root.getInt("version"));
+            assertFalse(root.getJSONArray("books").getJSONObject(0).has("notes"));
+        }
+    }
+
+    @Test
+    public void import_duplicateBook_getsNoNotes() throws Exception {
+        Book existing = new Book();
+        existing.setTitle("Dune");
+        existing.setAuthorLastName("Herbert");
+        int existingId = (int) dbB.bookDao().insertBook(existing);
+
+        BackupManager.Result result = importInto(dbB, coversB, zipOf(backupJson(
+                withNotes(entry("Dune", "Herbert"), noteJson("from the backup", 1_000L)))));
+
+        assertEquals(1, result.skipped);
+        assertTrue(dbB.noteDao().getNotesForBook(existingId).isEmpty());
+    }
+
+    @Test
+    public void import_version2BackupWithoutNotes_stillWorks() throws Exception {
+        // backupJson() writes "version": 2 and no "notes", like backups made before notes existed
+        BackupManager.Result result = importInto(dbB, coversB, zipOf(backupJson(entry("Dune", "Herbert"))));
+
+        assertEquals(1, result.count);
+        assertTrue(dbB.noteDao().getNotesForBook(findByTitle(dbB, "Dune").getId()).isEmpty());
+    }
+
+    @Test
+    public void import_blankNoteText_isSkipped() throws Exception {
+        JSONObject book = withNotes(entry("Dune", "Herbert"),
+                noteJson("   ", 1_000L),
+                noteJson("  Kept, trimmed  ", 2_000L));
+
+        importInto(dbB, coversB, zipOf(backupJson(book)));
+
+        List<Note> notes = dbB.noteDao().getNotesForBook(findByTitle(dbB, "Dune").getId());
+        assertEquals(1, notes.size());
+        assertEquals("Kept, trimmed", notes.get(0).getText());
     }
 }

@@ -7,7 +7,9 @@ import android.os.Looper;
 
 import com.personallibrary.database.AppDatabase;
 import com.personallibrary.database.BookDao;
+import com.personallibrary.database.NoteDao;
 import com.personallibrary.models.Book;
+import com.personallibrary.models.Note;
 import com.personallibrary.repository.BookRepository;
 
 import org.json.JSONArray;
@@ -41,7 +43,7 @@ import java.util.zip.ZipOutputStream;
  * Exports the whole collection to a single .zip file and imports it back.
  *
  * ZIP layout:
- *   books.json          metadata of every book (library AND wishlist)
+ *   books.json          metadata of every book (library AND wishlist) with its notes
  *   covers/0.jpg ...    the user's own cover photos (copies from filesDir/covers)
  *
  * Why a ZIP and not just JSON: cover photos live in the app's private folder and would be
@@ -54,7 +56,7 @@ import java.util.zip.ZipOutputStream;
 public final class BackupManager {
 
     private static final String FORMAT = "MyBookshelfBackup";
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;   // 3: notes of every book (version 2 backups still import)
     private static final String JSON_ENTRY = "books.json";
     private static final String COVER_PREFIX = "covers/";
     private static final String COVER_DIR = "covers";   // same folder as CoverStorage
@@ -157,6 +159,20 @@ public final class BackupManager {
             } else if (cover != null && !cover.isEmpty()) {
                 o.put("coverUrl", cover);               // web cover: keep the link
             }
+
+            List<Note> notes = db.noteDao().getNotesForBook(b.getId());
+            if (!notes.isEmpty()) {
+                JSONArray noteArray = new JSONArray();
+                for (Note n : notes) {
+                    JSONObject no = new JSONObject();
+                    no.put("text", n.getText());
+                    if (n.getPage() > 0) no.put("page", n.getPage());
+                    if (n.isQuote()) no.put("quote", true);
+                    no.put("createdAt", n.getCreatedAt());
+                    noteArray.put(no);
+                }
+                o.put("notes", noteArray);
+            }
             array.put(o);
         }
 
@@ -249,6 +265,7 @@ public final class BackupManager {
             }
 
             final BookDao dao = db.bookDao();
+            final NoteDao noteDao = db.noteDao();
             final int[] counts = new int[2];                 // [0] imported, [1] skipped
             final Set<String> usedCovers = new HashSet<>();
 
@@ -291,7 +308,9 @@ public final class BackupManager {
                         b.setCoverImagePath(o.optString("coverUrl"));
                     }
 
-                    dao.insertBook(b);                       // id = 0, Room generates a new one
+                    int newId = (int) dao.insertBook(b);     // id = 0, Room generates a new one
+                    // notes only for a book added now: a skipped duplicate gets nothing
+                    addNotes(noteDao, newId, o.optJSONArray("notes"));
                     known.add(b);
                     counts[0]++;
                 }
@@ -309,6 +328,28 @@ public final class BackupManager {
             for (String path : restored.values()) //noinspection ResultOfMethodCallIgnored
                 new File(path).delete();
             throw e;
+        }
+    }
+
+    /**
+     * Saves the notes of a newly imported book. A note without text (after trimming) is skipped;
+     * a missing or negative page means "no page"; a missing time means "now".
+     */
+    private static void addNotes(NoteDao noteDao, int bookId, JSONArray notes) {
+        if (notes == null) return;                       // version 2 backup, or a book without notes
+        for (int i = 0; i < notes.length(); i++) {
+            JSONObject o = notes.optJSONObject(i);
+            if (o == null) continue;
+            String text = NoteInput.cleanText(o.optString("text", ""));
+            if (text == null) continue;
+
+            Note n = new Note();
+            n.setBookId(bookId);
+            n.setText(text);
+            n.setPage(Math.max(0, o.optInt("page", 0)));
+            n.setQuote(o.optBoolean("quote", false));
+            n.setCreatedAt(o.optLong("createdAt", System.currentTimeMillis()));
+            noteDao.insert(n);
         }
     }
 
