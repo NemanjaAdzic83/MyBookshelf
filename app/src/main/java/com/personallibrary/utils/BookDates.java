@@ -33,4 +33,12 @@ public final class BookDates {
         f.setTimeZone(UTC);
         return f.format(new Date(utcMillis));
     }
+
+    /**
+     * Date of a moment (e.g. when a note was written), in the phone's time zone - unlike format(),
+     * because the value is a real moment, not "midnight UTC". A note written at 00:30 keeps that day.
+     */
+    public static String formatInstant(long millis){
+        return DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(new Date(millis));
+    }
 }

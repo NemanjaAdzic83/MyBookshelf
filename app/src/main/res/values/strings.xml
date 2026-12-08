@@ -167,6 +167,15 @@
         <item quantity="other">You already have %1$d books by %2$s in your library</item>
     </plurals>
 
+    <!-- Notes on the book detail screen -->
+    <string name="notes_title">Notes</string>
+    <string name="notes_title_count">Notes (%1$d)</string>
+    <string name="notes_add">Add</string>
+    <string name="notes_empty">No notes yet</string>
+    <string name="note_quote_mark" translatable="false">❝</string>
+    <string name="note_page">p. %1$d</string>
+    <string name="note_meta">%1$s · %2$s</string>
+
     <string name="add_book_section_details">MORE DETAILS (optional)</string>
     <string name="publisher_hint">Publisher</string>
     <string name="series_hint">Series</string>

@@ -7,7 +7,9 @@ import android.os.Looper;
 
 import com.personallibrary.database.AppDatabase;
 import com.personallibrary.database.BookDao;
+import com.personallibrary.database.NoteDao;
 import com.personallibrary.models.Book;
+import com.personallibrary.models.Note;
 import com.personallibrary.utils.BookDates;
 import com.personallibrary.utils.BookMatcher;
 import com.personallibrary.utils.CoverStorage;
@@ -35,10 +37,13 @@ public class BookRepository {
 
     private final Application app;
     private final BookDao dao;
+    private final NoteDao noteDao;
 
     public BookRepository(Application app) {
         this.app = app;
-        this.dao = AppDatabase.getInstance(app).bookDao();
+        AppDatabase db = AppDatabase.getInstance(app);
+        this.dao = db.bookDao();
+        this.noteDao = db.noteDao();
     }
 
     /**
@@ -231,6 +236,31 @@ public class BookRepository {
     public void moveToWishlist(int id, Callback<Boolean> cb) {
         async(() -> {
             dao.moveToWishlist(id, System.currentTimeMillis());
+            return true;
+        }, cb);
+    }
+
+    // ---------- bilješke ----------
+    /** Notes of one book, newest first. */
+    public void getNotes(int bookId, Callback<List<Note>> cb) {
+        async(() -> noteDao.getNotesForBook(bookId), cb);
+    }
+
+    /** Saves a new note (id = 0); the result is its new id. */
+    public void addNote(Note note, Callback<Long> cb) {
+        async(() -> noteDao.insert(note), cb);
+    }
+
+    public void updateNote(Note note, Callback<Boolean> cb) {
+        async(() -> {
+            noteDao.update(note);
+            return true;
+        }, cb);
+    }
+
+    public void deleteNote(Note note, Callback<Boolean> cb) {
+        async(() -> {
+            noteDao.delete(note);
             return true;
         }, cb);
     }

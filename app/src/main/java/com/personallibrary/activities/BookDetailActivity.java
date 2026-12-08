@@ -2,6 +2,7 @@ package com.personallibrary.activities;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Menu;
@@ -21,7 +22,9 @@ import com.personallibrary.R;
 import com.personallibrary.adapters.MoreByAuthorAdapter;
 import com.personallibrary.databinding.ActivityBookDetailBinding;
 import com.personallibrary.databinding.ItemInfoRowBinding;
+import com.personallibrary.databinding.ItemNoteBinding;
 import com.personallibrary.models.Book;
+import com.personallibrary.models.Note;
 import com.personallibrary.utils.BookDates;
 import com.personallibrary.utils.CoverLoader;
 import com.personallibrary.viewmodel.BookDetailViewModel;
@@ -69,6 +72,7 @@ public class BookDetailActivity extends AppCompatActivity {
 
         viewModel.getBook().observe(this, this::bindBook);
         viewModel.getMoreByAuthor().observe(this, this::bindMoreByAuthor);
+        viewModel.getNotes().observe(this, this::bindNotes);
         viewModel.getOpSuccess().observe(this, ok -> { if (ok != null && ok) finish(); });
         viewModel.loadBook(bookId);
     }
@@ -189,6 +193,35 @@ public class BookDetailActivity extends AppCompatActivity {
             binding.tvAuthorBanner.setVisibility(View.VISIBLE);
         } else {
             binding.tvAuthorBanner.setVisibility(View.GONE);
+        }
+    }
+
+    /** "Notes (N)" section: one row per note (newest first), or "No notes yet". */
+    private void bindNotes(List<Note> notes) {
+        int n = notes == null ? 0 : notes.size();
+        binding.tvNotesTitle.setText(n > 0
+                ? getString(R.string.notes_title_count, n)
+                : getString(R.string.notes_title));
+        binding.tvNotesEmpty.setVisibility(n > 0 ? View.GONE : View.VISIBLE);
+        binding.cardNotes.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
+
+        binding.notesContainer.removeAllViews();
+        if (n == 0) return;
+        for (Note note : notes) {
+            ItemNoteBinding row = ItemNoteBinding.inflate(getLayoutInflater(), binding.notesContainer, false);
+            // no divider above the first row
+            if (binding.notesContainer.getChildCount() == 0) row.vDivider.setVisibility(View.GONE);
+
+            row.tvNoteText.setText(note.getText());
+            // a quote: quote mark and italic text; INVISIBLE (not GONE) keeps all texts aligned
+            row.tvQuoteMark.setVisibility(note.isQuote() ? View.VISIBLE : View.INVISIBLE);
+            row.tvNoteText.setTypeface(null, note.isQuote() ? Typeface.ITALIC : Typeface.NORMAL);
+
+            String date = BookDates.formatInstant(note.getCreatedAt());
+            row.tvNoteMeta.setText(note.getPage() > 0
+                    ? getString(R.string.note_meta, getString(R.string.note_page, note.getPage()), date)
+                    : date);
+            binding.notesContainer.addView(row.getRoot());
         }
     }
 
