@@ -38,4 +38,16 @@ public class ScannerViewModelTest {
     public void extractIsbn_textWithoutDigits_returnsEmptyString() {
         assertEquals("", ScannerViewModel.extractIsbn("Hello"));
     }
+
+    @Test
+    public void extractIsbn_urlWithOtherDigits_returnsOnlyTheIsbn() {
+        assertEquals("9780306406157",
+                ScannerViewModel.extractIsbn("https://shop2.example.com/book/9780306406157?ref=42"));
+    }
+
+    @Test
+    public void extractIsbn_textWithLetterXButNoIsbn_returnsEmptyString() {
+        // "x" is kept only as the last character of an ISBN-10, never on its own
+        assertEquals("", ScannerViewModel.extractIsbn("https://example.com"));
+    }
 }

@@ -13,6 +13,8 @@ import com.personallibrary.repository.BookRepository;
 import com.personallibrary.utils.GoogleBooksApiClient;
 
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * [ISPRAVKA K3] NOVA KLASA.
@@ -26,6 +28,10 @@ import java.util.Locale;
 public class ScannerViewModel extends AndroidViewModel {
 
     public enum Type { LOADING, FOUND, NOT_FOUND, ERROR }
+
+    /** 13 digits, or 9 digits + check digit/X; not part of a longer number. */
+    private static final Pattern ISBN_PATTERN =
+            Pattern.compile("(?<![0-9])([0-9]{13}|[0-9]{9}[0-9Xx])(?![0-9])");
 
     public static final class ScanState {
         public final Type type;
@@ -92,22 +98,14 @@ public class ScannerViewModel extends AndroidViewModel {
         repo.addBook(info.toBook(wishlist), id -> cb.onResult(id != null && id > 0));
     }
 
-    /** Iz QR/URL/"isbn:..." sadržaja izvlači ISBN. [ISPRAVKA L18] prepoznaje i malo 'x'. */
+    /**
+     * Returns the first ISBN-13 or ISBN-10 found in a barcode, QR code, URL or "ISBN: ..." text,
+     * or "" if there is none. Digit groups split by hyphens or spaces are joined first.
+     */
     static String extractIsbn(String raw) {
-        String lower = raw.toLowerCase(Locale.ROOT);
-        int idx = lower.indexOf("isbn:");
-        if (idx >= 0) return clean(raw.substring(idx + 5));
-
-        if (lower.startsWith("http")) {
-            String digits = raw.replaceAll("[^0-9]", "");
-            if (digits.length() >= 13) return digits.substring(digits.length() - 13);
-            if (digits.length() >= 10) return digits;
-        }
-        return clean(raw);
-    }
-
-    private static String clean(String s) {
-        return s.replaceAll("[^0-9Xx]", "").toUpperCase(Locale.ROOT);
+        String joined = raw.replaceAll("(?<=[0-9])[\\s-]+(?=[0-9Xx])", "");
+        Matcher matcher = ISBN_PATTERN.matcher(joined);
+        return matcher.find() ? matcher.group(1).toUpperCase(Locale.ROOT) : "";
     }
 
     @Override
