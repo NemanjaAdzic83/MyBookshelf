@@ -13,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.personallibrary.models.Book;
+import com.personallibrary.models.Note;
 import com.personallibrary.utils.GenreConstants;
 
 import org.junit.After;
@@ -25,9 +26,10 @@ import java.util.List;
 /**
  * Builds a database file as an older app version left it (plain SQL), then opens it through
  * AppDatabase.build() - the same migrations the app uses. Room checks the migrated schema against
- * Book.java and throws if they differ, exactly as the app would crash for a user with an old database.
+ * the entities (Book, Note) and throws if they differ, exactly as the app would crash for a user with an old database.
  *
- * Schemas: v3 and v4 come from Git (Book.java in 8b919c7 and d97fcc6), v5 is app/schemas/.../5.json.
+ * Schemas: v3 and v4 come from Git (Book.java in 8b919c7 and d97fcc6), v5 is app/schemas/.../5.json
+ * (v6 = v5 + the notes table, app/schemas/.../6.json).
  * v1 and v2 are not in Git; they are rebuilt from MIGRATION_1_2 (v2 = v1 + genre + rating).
  * Only the test file is used, never the app's own personal_library.db.
  */
@@ -55,6 +57,13 @@ public class MigrationTest {
             + "author_first_name TEXT, author_last_name TEXT, cover_image_path TEXT, "
             + "in_wishlist INTEGER NOT NULL, date_added INTEGER NOT NULL, genre TEXT, "
             + "is_read INTEGER NOT NULL DEFAULT 0)";
+    // createSql from app/schemas/.../5.json
+    private static final String CREATE_V5 =
+            "CREATE TABLE books (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, title TEXT, "
+            + "author_first_name TEXT, author_last_name TEXT, cover_image_path TEXT, "
+            + "in_wishlist INTEGER NOT NULL, date_added INTEGER NOT NULL, genre TEXT, "
+            + "is_read INTEGER NOT NULL DEFAULT 0, publisher TEXT, series TEXT, "
+            + "purchase_date INTEGER NOT NULL DEFAULT 0, read_date INTEGER NOT NULL DEFAULT 0)";
     private static final String[] INDICES = {
             "CREATE INDEX index_books_author_last_name ON books(author_last_name)",
             "CREATE INDEX index_books_in_wishlist ON books(in_wishlist)"
@@ -90,7 +99,7 @@ public class MigrationTest {
         db = AppDatabase.build(context, TEST_DB);
         BookDao dao = db.bookDao();
         dao.getAllBooks();
-        assertEquals(5, db.getOpenHelper().getReadableDatabase().getVersion());
+        assertEquals(6, db.getOpenHelper().getReadableDatabase().getVersion());
         return dao;
     }
 
@@ -103,7 +112,7 @@ public class MigrationTest {
     }
 
     @Test
-    public void migrate1To5_keepsBooks() {
+    public void migrate1To6_keepsBooks() {
         SQLiteDatabase old = createOldDatabase(1, CREATE_V1);
         old.execSQL("INSERT INTO books (id, title, author_first_name, author_last_name, cover_image_path, in_wishlist, date_added) "
                 + "VALUES (7, 'Na Drini ćuprija', 'Ivo', 'Andrić', '/covers/7.jpg', 0, 1000)");
@@ -128,7 +137,7 @@ public class MigrationTest {
     }
 
     @Test
-    public void migrate2To5_dropsRatingAndKeepsBooks() {
+    public void migrate2To6_dropsRatingAndKeepsBooks() {
         SQLiteDatabase old = createOldDatabase(2, CREATE_V2);
         old.execSQL("INSERT INTO books (id, title, author_first_name, author_last_name, in_wishlist, date_added, genre, rating) "
                 + "VALUES (3, 'The Hobbit', 'J. R. R.', 'Tolkien', 0, 1000, 'Fantasy', 4.5)");
@@ -146,7 +155,7 @@ public class MigrationTest {
     }
 
     @Test
-    public void migrate3To5_keepsBooksAndAddsUnreadStatus() {
+    public void migrate3To6_keepsBooksAndAddsUnreadStatus() {
         SQLiteDatabase old = createOldDatabase(3, CREATE_V3);
         old.execSQL("INSERT INTO books (id, title, author_last_name, in_wishlist, date_added, genre) "
                 + "VALUES (1, 'Sapiens', 'Harari', 0, 1000, 'History')");
@@ -162,7 +171,7 @@ public class MigrationTest {
     }
 
     @Test
-    public void migrate4To5_keepsReadStatus() {
+    public void migrate4To6_keepsReadStatus() {
         SQLiteDatabase old = createOldDatabase(4, CREATE_V4);
         old.execSQL("INSERT INTO books (id, title, author_last_name, in_wishlist, date_added, genre, is_read) "
                 + "VALUES (1, 'Read book', 'Author', 0, 1000, 'Novel', 1)");
@@ -176,6 +185,33 @@ public class MigrationTest {
         assertFalse(dao.getBookById(2).isRead());
         assertEquals(1, dao.getReadCount());
         assertNewColumnsHaveDefaults(dao.getBookById(1));
+    }
+
+    @Test
+    public void migrate5To6_keepsBooksAndAddsEmptyNotesTable() {
+        SQLiteDatabase old = createOldDatabase(5, CREATE_V5);
+        old.execSQL("INSERT INTO books (id, title, author_last_name, in_wishlist, date_added, is_read, "
+                + "publisher, purchase_date) VALUES (1, 'Dune', 'Herbert', 0, 1000, 1, 'Ace', 3000)");
+        old.close();
+
+        BookDao dao = openMigrated();
+
+        Book book = dao.getBookById(1);
+        assertEquals("Dune", book.getTitle());
+        assertEquals("Herbert", book.getAuthorLastName());
+        assertTrue(book.isRead());
+        assertEquals("Ace", book.getPublisher());
+        assertEquals(3000L, book.getPurchaseDate());
+
+        NoteDao notes = db.noteDao();
+        assertTrue(notes.getNotesForBook(1).isEmpty());
+
+        Note note = new Note();
+        note.setBookId(1);
+        note.setText("First");
+        note.setCreatedAt(10);
+        notes.insert(note);
+        assertEquals(1, notes.getNotesForBook(1).size());
     }
 
     @Test

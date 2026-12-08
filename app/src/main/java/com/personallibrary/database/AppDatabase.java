@@ -8,27 +8,33 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import com.personallibrary.models.Book;
+import com.personallibrary.models.Note;
 import com.personallibrary.utils.GenreConstants;
 import java.util.List;
 
 /**
- * AppDatabase v4.2
+ * AppDatabase v6
  *
  * Historija migracija:
  *   v1 → v2: dodani genre i rating (ALTER TABLE)
  *   v2 → v3: uklonjen rating — Room ne podržava DROP COLUMN
  *             na starijim SQLite verzijama, pa koristimo
  *             rekreaciju tabele (copy → drop → rename).
+ *   v3 → v4: is_read
+ *   v4 → v5: publisher, series, purchase_date, read_date
+ *   v5 → v6: nova tabela notes (bilješke uz knjigu)
  *
  * Korisnici koji imaju v2 bazu zadržavaju sve podatke osim
  * kolone rating koja se briše bez gubitka knjiga.
  */
-@Database(entities = {Book.class}, version = 5, exportSchema = true)
+@Database(entities = {Book.class, Note.class}, version = 6, exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase instance;
 
     public abstract BookDao bookDao();
+
+    public abstract NoteDao noteDao();
 
     // v1 → v2: dodani genre i rating
     static final Migration MIGRATION_1_2 = new Migration(1, 2) {
@@ -102,6 +108,25 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /*
+        v5 -> v6 : new "notes" table (notes about a book); books are not touched.
+        SQL copied from app/schemas/.../6.json - table and index must be exactly what Room expects.
+     */
+    static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `notes` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`book_id` INTEGER NOT NULL, "
+                    + "`text` TEXT NOT NULL, "
+                    + "`page` INTEGER NOT NULL DEFAULT 0, "
+                    + "`is_quote` INTEGER NOT NULL DEFAULT 0, "
+                    + "`created_at` INTEGER NOT NULL, "
+                    + "FOREIGN KEY(`book_id`) REFERENCES `books`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_notes_book_id` ON `notes` (`book_id`)");
+        }
+    };
+
     /**
      * Converts old Serbian genre names (GenreConstants.OLD_*_GENRES) to the current English ones
      * on every open (harmless to repeat).
@@ -135,7 +160,7 @@ public abstract class AppDatabase extends RoomDatabase {
      */
     static AppDatabase build(Context ctx, String fileName) {
         return Room.databaseBuilder(ctx.getApplicationContext(), AppDatabase.class, fileName)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(new RoomDatabase.Callback() {
                     @Override public void onOpen(@NonNull SupportSQLiteDatabase db) {
                         super.onOpen(db);
