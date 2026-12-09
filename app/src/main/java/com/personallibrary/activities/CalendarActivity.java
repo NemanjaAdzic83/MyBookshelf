@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.personallibrary.R;
 import com.personallibrary.adapters.CalendarDayAdapter;
 import com.personallibrary.databinding.ActivityCalendarBinding;
+import com.personallibrary.fragments.DayBooksSheet;
 import com.personallibrary.models.Book;
 import com.personallibrary.utils.BookCalendar;
 import com.personallibrary.viewmodel.CalendarViewModel;
@@ -56,7 +57,7 @@ public class CalendarActivity extends AppCompatActivity {
         binding.btnBack.setOnClickListener(v -> finish());
 
         addWeekdayNames();
-        dayAdapter = new CalendarDayAdapter((dayUtc, books) -> openDay(books));
+        dayAdapter = new CalendarDayAdapter(this::openDay);
         binding.rvCalendar.setLayoutManager(new GridLayoutManager(this, 7));
         binding.rvCalendar.setAdapter(dayAdapter);
         binding.btnPrevMonth.setOnClickListener(v -> viewModel.showPreviousMonth());
@@ -97,8 +98,12 @@ public class CalendarActivity extends AppCompatActivity {
                 undated, undated));
     }
 
-    /** One book → its detail screen. Several books: task 4 replaces this with a list of the day. */
-    private void openDay(List<Book> books) {
+    /** One book → its detail screen; several books → the list of that day. */
+    private void openDay(long dayUtc, List<Book> books) {
+        if (books.size() > 1) {
+            DayBooksSheet.show(getSupportFragmentManager(), dayUtc);
+            return;
+        }
         startActivity(new Intent(this, BookDetailActivity.class)
                 .putExtra(BookDetailActivity.EXTRA_BOOK_ID, books.get(0).getId()));
     }
