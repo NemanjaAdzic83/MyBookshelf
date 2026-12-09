@@ -20,15 +20,16 @@
         android:paddingTop="12dp"
         android:paddingBottom="12dp">
 
-        <!-- Quote mark: only for quotes -->
+        <!-- Quote mark: only for quotes. TalkBack reads "Quote" before the text;
+             on plain notes the mark is INVISIBLE, so TalkBack skips it. -->
         <TextView
             android:id="@+id/tv_quote_mark"
             android:layout_width="20dp"
             android:layout_height="wrap_content"
+            android:contentDescription="@string/note_quote"
             android:text="@string/note_quote_mark"
             android:textColor="@color/primary"
             android:textSize="18sp"
-            android:importantForAccessibility="no"
             android:visibility="invisible" />
 
         <LinearLayout

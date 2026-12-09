@@ -248,7 +248,8 @@
                 android:paddingEnd="8dp"
                 android:text="@string/notes_empty"
                 android:textAppearance="@style/TextAppearance.App.Body"
-                android:textColor="@color/text_secondary" />
+                android:textColor="@color/text_secondary"
+                android:visibility="gone" />
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_notes"

@@ -160,6 +160,8 @@ public class NoteSheet extends BottomSheetDialogFragment {
             binding.tilNotePage.setError(getString(R.string.note_error_page));
             return;
         }
+        // dismiss() closes the window a moment later: a fast second tap must not insert the note twice
+        binding.btnNoteSave.setEnabled(false);
 
         Bundle args = requireArguments();
         Note note = new Note();
