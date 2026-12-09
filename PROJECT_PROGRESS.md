@@ -160,32 +160,46 @@ Pregled cijele funkcije (2026-12-08, svježi agent-recenzent, `84d5f9b..aa65b24`
 - Ostavljeno (poznato, sitno): potvrda brisanja bilješke nestane pri rotaciji (isto u cijeloj aplikaciji); dvije bilješke sa istom
   milisekundom mogu zamijeniti mjesta poslije importa. Ideja za kasnije: dijalog za brisanje knjige da kaže da se brišu i bilješke.
 
-### Faza 9.2 – Kalendar i statistika: dogovor iz razgovora (2026-12-08, dizajn još nije zapisan)
+### Faza 9.2 – Kalendar i statistika (2026-12-09, u toku, na `main`)
 
-- Klik na "Library" ili "Read" na Home kartici otvara novi ekran `CalendarActivity` (izbor prikaza kao `Intent` extra);
-  donja navigacija se ne mijenja.
-- Iznad kalendara prekidač **"Purchased" | "Read"** (tekst na engleskom, pravilo projekta).
-- Dan sa knjigom = naslovnica; više knjiga isti dan = prva naslovnica + oznaka "+N" (skica 1A).
-- Klik na dan sa jednom knjigom → detalji knjige; sa više knjiga → spisak odozdo (bottom sheet) → klik → detalji.
-- Statistika **ispod kalendara** na istom ekranu (skica 2A): stupci po mjesecima za godinu + ukupno; prati izbor
-  Purchased/Read (teal/terakota); godina statistike prati mjesec u kalendaru.
-- Tehnika: kalendar = vlastita mreža (`RecyclerView` + `GridLayoutManager(7)`, naslovnice preko `CoverLoader`);
-  stupci = vlastiti `View` sa `onDraw()` (bez biblioteka, bez Kotlina, bez `jitpack`).
-- Podaci: upit u `BookDao` za godinu (+ test u `BookDaoTest`); grupisanje po danu/mjesecu u čistoj klasi
-  (npr. `utils/BookCalendar`) sa unit testovima. Knjige bez datuma kupovine se ne prikazuju u "Purchased",
-  ispod stubaca red "N books without purchase date"; wishlist knjige se ne računaju.
-- Skice (privremeno): `C:\Users\Nemanja\AppData\Local\Temp\claude\s\427897383165\scratchpad\kalendar-skice.html`.
+Dizajn `docs/plans/2026-12-09-calendar-stats-design.md` (`102d3aa`), plan `docs/plans/2026-12-09-calendar-stats-plan.md` (`1b07274`).
+Odluke iz razgovora 2026-12-09 (mijenjaju prvobitni dogovor od 2026-12-08):
+- Podaci: **sve knjige biblioteke jednom** (`BookRepository.getAllLibraryBooks`) + grupisanje u čistoj klasi `utils/BookCalendar`
+  (opcija 2) – nema novog upita u `BookDao`.
+- "Purchased" samo sa **pravim** `purchase_date` (opcija A), bez zamjene `date_added`; ispod stubaca "N books without purchase date".
+  "Read" = samo pročitane knjige; pročitane bez datuma → "N read books without a date".
+- Boja stubaca (opcija B): Purchased = `text_primary` (tamno), Read = `primary` (teal) – kao brojevi na Home kartici
+  (terakota bi se kosila sa pravilom: terakota = wishlist).
+- Datumi se grupišu u **UTC** (ponoć UTC), sedmica počinje ponedjeljkom, nazivi mjeseci/dana iz jezika telefona.
+
+| Zadatak | Šta | Stanje / commit |
+|---|---|---|
+| 1 | `utils/BookCalendar` (TDD): po danu/mjesecu u UTC, bez datuma, prazne ćelije; 13 unit testova | ✅ `f50bfba` |
+| 2 | `CalendarViewModel`, `CalendarActivity` (prekidač, `‹ mjesec ›`, red bez datuma), klik na Library/Read na Home | ✅ `74b02df`, emulator |
+| 3 | Mreža: `CalendarDayAdapter`, `item_calendar_day` (2:3), naslovnice, "+N", današnji dan; `CoverLoader.clear()` | ✅ `b06f189`, emulator (jan 2026 = baza) |
+| 4 | `DayBooksSheet`: spisak knjiga dana (postojeći `BookListAdapter`), knjige iz ViewModela aktivnosti; rotacija | ✅ `7fd5f41`, emulator |
+| 5 | `views/MonthBarsView` (`onDraw`), ukupno za godinu, klik na stubac → mjesec | sljedeći |
+| 6 | `onRestart` → `reload()`, dokumentacija (README, `CLAUDE.md` testovi, `PROJECT_PLAN` 9.2 ✅) | |
+
+Odstupanja od plana (ledger u `.superpowers/sdd/2026-12-09-calendar-stats-plan/progress.md`, nije u Gitu):
+`CalendarDayAdapter.submit(year, month, byDay, today)` i `onDayClick(long dayUtcMillis, List<Book>)` (adapteru treba datum
+za TalkBack i spisak dana); prekidač koristi Material `OutlinedButton` (ne `Widget.App.Button.Outlined` – zakucan teal tekst);
+`DayBooksSheet` se otvara cijeli (`STATE_EXPANDED`, kao `NoteSheet`).
+Stanje: 70 unit testova zeleno (57 + 13 `BookCalendarTest`); instrumented nisu mijenjani ni pokretani.
+Zapažanje: u položenom ekranu ćelije kalendara su vrlo visoke (široke kolone × 2:3) – moguća dorada na kraju.
+Provjera na emulatoru: dodiri preko `adb shell input tap` po koordinatama su nepouzdani dok se ekran učitava – tapkati
+po `resource-id` iz `uiautomator dump`.
 
 ## Trenutni zadatak
 
-Bilješke (9.1) na `main` sa svim ispravkama iz pregleda (`29c08e1`..`0b5a9f4` + dokumentacija), **nisu pushovane**.
-Sljedeće: ispitati grešku `Failed to receive the UTP test results` (vidi Napomene), zatim push
-(samo uz izričito odobrenje), pa dizajn kalendara (9.2).
+9.2 – kalendar: zadaci 1–4 od 6 gotovi na `main` (`f50bfba`..`7fd5f41` + ova dokumentacija), **nisu pushovani**
+(bilješke 9.1 su pushovane 2026-12-09 do `e511d08`).
+Sljedeće: **zadatak 5** iz `docs/plans/2026-12-09-calendar-stats-plan.md` – `MonthBarsView` (stupci po mjesecima).
 
 ## Naredni koraci
 
-1. Greška UTP kod connected testova, pa push bilješki
-2. 9.2 – kalendar + statistika: zapisati dizajn u `docs/plans/` iz dogovora gore, pa plan i implementacija
+1. 9.2 – zadatak 5 (stupci), zadatak 6 (`onRestart` + dokumentacija), pa pregled cijele funkcije i push uz odobrenje
+2. Greška UTP kod connected testova (vidi Napomene) – odloženo 2026-12-09
 3. 6.5 (srpsko sortiranje u čistu klasu + unit test)
 4. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
 5. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)

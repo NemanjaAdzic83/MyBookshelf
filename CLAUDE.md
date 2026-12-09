@@ -31,14 +31,14 @@ Sve se čuva lokalno (offline-first), internet treba samo za pretragu po ISBN-u 
 
 | Paket | Odgovornost |
 |---|---|
-| `activities` | `MainActivity` (drži fragmente + pill navigaciju), `AddBookActivity`, `BookDetailActivity`, `SearchActivity`, `BarcodeScannerActivity` |
-| `fragments` | `HomeFragment` (dashboard + backup meni), `LibraryFragment`, `WishlistFragment`, `NoteSheet` (prozor za bilješku) |
+| `activities` | `MainActivity` (drži fragmente + pill navigaciju), `AddBookActivity`, `BookDetailActivity`, `SearchActivity`, `BarcodeScannerActivity`, `CalendarActivity` (kalendar kupljenih/pročitanih, otvara se sa Home kartice) |
+| `fragments` | `HomeFragment` (dashboard + backup meni), `LibraryFragment`, `WishlistFragment`, `NoteSheet` (prozor za bilješku), `DayBooksSheet` (knjige jednog dana u kalendaru) |
 | `viewmodel` | Po jedan ViewModel za svaki ekran |
 | `repository` | `BookRepository` – jedini ulaz u bazu za ViewModele; pozadinski rad na single-thread `ExecutorService`, rezultat kroz `Callback<T>` |
 | `database` | `AppDatabase` (singleton + migracije 1→6), `BookDao`, `NoteDao` |
 | `models` | `Book` (tabela `books`), `Note` (tabela `notes`, bilješka uz knjigu), `BookInfo` (rezultat ISBN pretrage) |
-| `adapters` | RecyclerView adapteri (grid, lista, grupisano po autoru, "more by author") |
-| `utils` | `BackupManager`, `CoverLoader`, `CoverDrawable`, `CoverStorage`, `GenreConstants`, `GoogleBooksApiClient`, `BookDates`, `BookMatcher`, `NoteInput`, `ScanResultDialog` |
+| `adapters` | RecyclerView adapteri (grid, lista, grupisano po autoru, "more by author", `CalendarDayAdapter` – ćelije kalendara) |
+| `utils` | `BackupManager`, `BookCalendar` (knjige po danu/mjesecu u UTC), `CoverLoader`, `CoverDrawable`, `CoverStorage`, `GenreConstants`, `GoogleBooksApiClient`, `BookDates`, `BookMatcher`, `NoteInput`, `ScanResultDialog` |
 | `views` | `PillNavigationView` – plutajuća donja navigacija |
 
 Tok podataka: **Activity/Fragment → ViewModel → BookRepository → BookDao / NoteDao → Room**.
@@ -70,7 +70,8 @@ Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragment
   Import samo dodaje knjige, nikad ne briše ni ne prepisuje. Imena fajlova iz ZIP-a se ne koriste kao putanje (zip slip).
   Logika je u `BackupManager.writeBackup` / `readBackup` (baza, folder naslovnica i stream kao parametri);
   `exportTo` / `importFrom` im daju pravu bazu i `filesDir/covers`. Promjena formata = novi test u `BackupManagerTest`.
-- **Naslovnice:** uvijek učitavati preko `CoverLoader` (otkazuje stare Glide zahtjeve u recikliranim redovima).
+- **Naslovnice:** uvijek učitavati preko `CoverLoader` (otkazuje stare Glide zahtjeve u recikliranim redovima);
+  reciklirani red bez knjige zove `CoverLoader.clear(iv)`, da zakašnjela slika ne stigne na pogrešno mjesto.
   Web naslovnice moraju biti `https` – `usesCleartextTraffic="false"`.
 - **Google Books API ključ** je u `local.properties` (`GOOGLE_BOOKS_API_KEY`), nikad u Git-u.
 - **Boje ("Paper & Ink"):** samo semantički tokeni iz `values/colors.xml` (`primary`, `surface`, `text_secondary`…),
@@ -101,7 +102,8 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
 - **Unit testovi (JVM, JUnit 4.13.2)** u `app/src/test/java/com/personallibrary/`, isti paket kao klasa koja se testira
   (potrebno za package-private metode). Pokretanje: `.\gradlew.bat testDebugUnitTest` ili zelena strelica u Android Studiju.
   Pokriveno: `GenreConstants` (lista, `normalize`), `BookMatcher` (pretraga, duplikat, isti autor), `Book` (ime autora),
-  `GoogleBooksApiClient.alternateForm()`, `ScannerViewModel.extractIsbn()`, `NoteInput` (tekst i strana bilješke).
+  `GoogleBooksApiClient.alternateForm()`, `ScannerViewModel.extractIsbn()`, `NoteInput` (tekst i strana bilješke),
+  `BookCalendar` (grupisanje po danu/mjesecu u UTC, knjige bez datuma, prazne ćelije od ponedjeljka).
 - **Pravilo:** logika koja se testira mora biti u klasi bez Android zavisnosti (npr. `utils/BookMatcher`).
   Klase sa `Handler(Looper.getMainLooper())` u `static` polju (`BookRepository`) ne mogu se učitati u JVM testu
   ("Method ... not mocked"). Ne uključivati `unitTests.returnDefaultValues` i ne dodavati Robolectric.
