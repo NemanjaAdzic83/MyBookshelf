@@ -34,6 +34,9 @@
         <activity android:name=".activities.BookDetailActivity"
             android:exported="false"/>
 
+        <activity android:name=".activities.CalendarActivity"
+            android:exported="false"/>
+
         <!-- [ISPRAVKA M2] stateVisible: tastatura se otvara sama, pa nije potreban postDelayed() hack u kodu -->
         <activity android:name=".activities.SearchActivity"
             android:exported="false"

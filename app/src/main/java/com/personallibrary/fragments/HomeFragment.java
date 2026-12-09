@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.personallibrary.R;
 import com.personallibrary.activities.BarcodeScannerActivity;
 import com.personallibrary.activities.BookDetailActivity;
+import com.personallibrary.activities.CalendarActivity;
 import com.personallibrary.activities.SearchActivity;
 import com.personallibrary.adapters.BookGridAdapter;
 import com.personallibrary.databinding.FragmentHomeBinding;
@@ -28,6 +29,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import com.personallibrary.utils.BackupManager;
+import com.personallibrary.utils.BookCalendar;
 import com.personallibrary.views.PillNavigationView;
 
 import java.text.SimpleDateFormat;
@@ -118,6 +120,10 @@ public class HomeFragment extends Fragment {
                 startActivity(new Intent(requireContext(), BarcodeScannerActivity.class)));
         binding.cardWishlist.setOnClickListener( v -> selectTab(R.id.nav_wishlist));
         binding.tvSeeAll.setOnClickListener( v -> selectTab(R.id.nav_library));
+        binding.colLibrary.setOnClickListener(v ->
+                startActivity(CalendarActivity.intent(requireContext(), BookCalendar.Mode.PURCHASED)));
+        binding.colRead.setOnClickListener(v ->
+                startActivity(CalendarActivity.intent(requireContext(), BookCalendar.Mode.READ)));
     }
 
     @Override

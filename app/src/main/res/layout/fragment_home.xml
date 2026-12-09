@@ -191,10 +191,17 @@
                     android:layout_weight="1"
                     android:orientation="horizontal">
 
+                    <!-- tap = calendar of purchased books -->
                     <LinearLayout
+                        android:id="@+id/col_library"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
                         android:orientation="vertical">
 
                         <TextView
@@ -216,10 +223,17 @@
                             android:textColor="@color/text_secondary" />
                     </LinearLayout>
 
+                    <!-- tap = calendar of read books -->
                     <LinearLayout
+                        android:id="@+id/col_read"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
                         android:orientation="vertical">
 
                         <TextView

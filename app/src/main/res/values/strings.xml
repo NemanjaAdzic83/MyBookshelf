@@ -198,4 +198,19 @@
     <string name="info_read_on">Read on</string>
     <string name="info_tap_to_set">Tap to set</string>
 
+    <!-- Calendar screen (purchased / read books by day and month) -->
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_purchased">Purchased</string>
+    <string name="calendar_read">Read</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <plurals name="calendar_undated_purchased">
+        <item quantity="one">%d book without purchase date</item>
+        <item quantity="other">%d books without purchase date</item>
+    </plurals>
+    <plurals name="calendar_undated_read">
+        <item quantity="one">%d read book without a date</item>
+        <item quantity="other">%d read books without a date</item>
+    </plurals>
+
 </resources>
