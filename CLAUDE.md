@@ -41,7 +41,7 @@ Sve se čuva lokalno (offline-first), internet treba samo za pretragu po ISBN-u 
 | `utils` | `BackupManager`, `CoverLoader`, `CoverDrawable`, `CoverStorage`, `GenreConstants`, `GoogleBooksApiClient`, `BookDates`, `BookMatcher`, `NoteInput`, `ScanResultDialog` |
 | `views` | `PillNavigationView` – plutajuća donja navigacija |
 
-Tok podataka: **Activity/Fragment → ViewModel → BookRepository → BookDao → Room**.
+Tok podataka: **Activity/Fragment → ViewModel → BookRepository → BookDao / NoteDao → Room**.
 Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragmenta u `fragment_container`.
 
 ## Posebna pravila i konvencije
@@ -83,6 +83,8 @@ Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragment
   ili `setBackgroundTintList(...)` u kodu. Ne praviti novi drawable za svaku boju.
 - **Dugmad:** glavna akcija = filled (`primary` / `on_primary`), sporedna = tonal (`*_container` / `on_*_container`)
   ili `Widget.App.Button.Outlined`. Visina 52dp, radijus 16dp, `insetTop/insetBottom="0dp"`.
+  Destruktivna sporedna akcija (npr. Delete u `NoteSheet`) = text dugme (`Widget.Material3.Button.TextButton`)
+  sa `textColor="@color/error"`; brisanje uvijek uz dijalog za potvrdu.
 - **Chipovi** iz koda koriste selektore iz `res/color/` (`chip_*_selector`) za pozadinu, tekst i ivicu.
 - **Tema:** `windowLightStatusBar` / `windowLightNavigationBar` = `@bool/light_system_bars`
   (`true` u `values`, `false` u `values-night`). Ekran skenera ima posebnu tamnu temu `Theme.PersonalLibrary.Scanner`.
@@ -111,7 +113,7 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
   po testu), nikad na `AppDatabase.getInstance()`. Pokriveni su svi upiti `BookDao` (`database/BookDaoTest`).
   Novi upit u `BookDao` = novi test u `BookDaoTest`. SQL sortira binarno ("Č" iza "Z"); konačni redoslijed po autoru
   daje `BookRepository.sortByAuthor` (srpski `Collator`). `database/NoteDaoTest` pokriva `NoteDao`, CASCADE i to
-  da `insertBook` sa postojećim `id`-jem baca grešku.
+  da `insertBook` sa postojećim `id`-jem baca grešku. Novi upit u `NoteDao` = novi test u `NoteDaoTest`.
 - **`database/MigrationTest`** pravi staru bazu (v1–v5) običnim SQL-om i otvara je kroz `AppDatabase.build()`;
   Room pri otvaranju poredi šemu sa entitetima (`Book`, `Note`) i baca `Migration didn't properly handle` ako se razlikuju.
   Šeme v3/v4 su iz Gita, v5 iz `5.json`, v1/v2 rekonstruisane iz `MIGRATION_1_2`. Pokriveno i pretvaranje starih srpskih žanrova

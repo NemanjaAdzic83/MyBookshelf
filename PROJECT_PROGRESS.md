@@ -147,14 +147,16 @@ Pregled cijele funkcije (2026-12-08, svježi agent-recenzent, `84d5f9b..aa65b24`
   (strani ključ baca `SQLiteConstraintException` na pozadinskoj niti). Ispravka: `BookDetailActivity.onRestart()` ponovo učitava
   knjigu (obrisana → ekran se zatvara), `BookRepository.addNote` hvata izuzetak (-1); test `insertNoteForMissingBook_throws`.
   Provjereno na emulatoru. Stanje: 62 instrumented + 57 unit zeleno.
-- Sitni nalazi – **dogovoreno da se ispravljaju** (sljedeći korak):
-  2. dupli brzi klik na Save može upisati bilješku dvaput → isključiti dugme poslije prvog klika (`NoteSheet.save`)
-  4. dugme Delete (text stil, `error` boja) dodati u pravilo o dugmadi u `CLAUDE.md` (destruktivna sporedna akcija)
-  5. "No notes yet" kratko bljesne → `tv_notes_empty` `gone` u XML-u, `bindNotes` odlučuje
-  6. čitač ekrana ne razlikuje citat → opis reda "Quote: …" (`item_note`, `bindNotes`)
-  7. backup: `"text": null` postaje bilješka "null" → `o.isNull("text") ? null : ...` u `BackupManager.addNotes` + test (TDD)
-  9. dokumentacija: prazan red prije "## Faza 8" u `PROJECT_PLAN.md`; u `CLAUDE.md` tok podataka bez `NoteDao` i pravilo
-     "novi upit u `NoteDao` = novi test u `NoteDaoTest`"
+- Sitni nalazi – ispravljeni 2026-12-09, provjereno na emulatoru:
+  2. ✅ `63a7776` dupli brzi klik na Save upisivao bilješku dvaput → `NoteSheet.save` isključi dugme poslije validacije
+  5. ✅ `63a7776` "No notes yet" kratko bljesne → `tv_notes_empty` `gone` u XML-u, `bindNotes` odlučuje
+  6. ✅ `63a7776` čitač ekrana ne razlikuje citat → znak ❝ ima `contentDescription` "Quote" (kod obične bilješke je
+     `INVISIBLE`, pa ga TalkBack preskače); samo XML (`item_note`), bez izmjene u `bindNotes`
+  7. ✅ `0b5a9f4` backup: `"text": null` postajao bilješka "null" → `o.isNull("text")` u `BackupManager.addNotes`;
+     TDD test `import_nullNoteText_isSkipped` (prvo pao `expected:<1> but was:<2>`, pa prošao)
+  4, 9. ✅ dokumentacija: pravilo za destruktivno dugme i `NoteDao` u `CLAUDE.md`, prazan red u `PROJECT_PLAN.md`
+  Stanje: 63 instrumented (21 `BackupManagerTest`) + 57 unit. Unit testovi i `BackupManagerTest` pokrenuti poslije
+  ispravki i zeleni; ostale instrumented klase nisu ponovo pokretane (ispravke ih ne diraju).
 - Ostavljeno (poznato, sitno): potvrda brisanja bilješke nestane pri rotaciji (isto u cijeloj aplikaciji); dvije bilješke sa istom
   milisekundom mogu zamijeniti mjesta poslije importa. Ideja za kasnije: dijalog za brisanje knjige da kaže da se brišu i bilješke.
 
@@ -176,19 +178,24 @@ Pregled cijele funkcije (2026-12-08, svježi agent-recenzent, `84d5f9b..aa65b24`
 
 ## Trenutni zadatak
 
-Bilješke (9.1) na `main` (10 commitova, `29c08e1`..`762314c`), **nisu pushovane**. Pregled urađen, važan nalaz ispravljen.
-Sljedeće (2026-12-09): sitne ispravke iz pregleda (2, 4, 5, 6, 7, 9 – vidi 9.1 iznad), jedna po jedna uz odobrenje;
-zatim push (samo uz izričito odobrenje), pa dizajn kalendara (9.2).
+Bilješke (9.1) na `main` sa svim ispravkama iz pregleda (`29c08e1`..`0b5a9f4` + dokumentacija), **nisu pushovane**.
+Sljedeće: ispitati grešku `Failed to receive the UTP test results` (vidi Napomene), zatim push
+(samo uz izričito odobrenje), pa dizajn kalendara (9.2).
 
 ## Naredni koraci
 
-1. Sitne ispravke iz pregleda bilješki, pa push
+1. Greška UTP kod connected testova, pa push bilješki
 2. 9.2 – kalendar + statistika: zapisati dizajn u `docs/plans/` iz dogovora gore, pa plan i implementacija
 3. 6.5 (srpsko sortiranje u čistu klasu + unit test)
 4. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
 5. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
 
 ## Napomene
+
+- **Otvoreno (2026-12-09):** `connectedDebugAndroidTest` (pokrenut samo za `BackupManagerTest`) završava sa
+  `Failed to receive the UTP test results` i `BUILD FAILED`, iako svi testovi na emulatoru prođu. Rezultat je u
+  `app/build/outputs/androidTest-results/connected/debug/<uređaj>/test-result.textproto`. Uzrok nepoznat; kandidati:
+  `leaveApksInstalledAfterRun` ili folder sa rezultatima zaključan drugim procesom. Do tada rezultat čitati iz tog fajla.
 
 - Android Studio zna sam izmijeniti Gradle fajlove ("Configure Kotlin", "Upgrade AGP" na 9.x) i time pokvari build.
   Takve ponude zatvoriti; nadogradnja AGP/Gradle je poseban zadatak. Kad build iznenada padne: prvo `git status` / `git diff`.
