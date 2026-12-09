@@ -204,6 +204,9 @@
     <string name="calendar_read">Read</string>
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
+    <string name="calendar_more">+%1$d</string>
+    <!-- TalkBack text of a day with books: "3 Mar 2026: Dune, Meditations" -->
+    <string name="calendar_day_description">%1$s: %2$s</string>
     <plurals name="calendar_undated_purchased">
         <item quantity="one">%d book without purchase date</item>
         <item quantity="other">%d books without purchase date</item>

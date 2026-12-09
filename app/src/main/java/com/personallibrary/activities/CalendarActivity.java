@@ -3,18 +3,28 @@ package com.personallibrary.activities;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.personallibrary.R;
+import com.personallibrary.adapters.CalendarDayAdapter;
 import com.personallibrary.databinding.ActivityCalendarBinding;
+import com.personallibrary.models.Book;
 import com.personallibrary.utils.BookCalendar;
 import com.personallibrary.viewmodel.CalendarViewModel;
 
+import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -29,6 +39,7 @@ public class CalendarActivity extends AppCompatActivity {
 
     private ActivityCalendarBinding binding;
     private CalendarViewModel viewModel;
+    private CalendarDayAdapter dayAdapter;
 
     public static Intent intent(Context ctx, BookCalendar.Mode mode) {
         return new Intent(ctx, CalendarActivity.class).putExtra(EXTRA_MODE, mode.name());
@@ -43,6 +54,11 @@ public class CalendarActivity extends AppCompatActivity {
         viewModel.start(modeFromIntent());
 
         binding.btnBack.setOnClickListener(v -> finish());
+
+        addWeekdayNames();
+        dayAdapter = new CalendarDayAdapter((dayUtc, books) -> openDay(books));
+        binding.rvCalendar.setLayoutManager(new GridLayoutManager(this, 7));
+        binding.rvCalendar.setAdapter(dayAdapter);
         binding.btnPrevMonth.setOnClickListener(v -> viewModel.showPreviousMonth());
         binding.btnNextMonth.setOnClickListener(v -> viewModel.showNextMonth());
 
@@ -71,12 +87,43 @@ public class CalendarActivity extends AppCompatActivity {
 
         BookCalendar calendar = viewModel.getCalendar().getValue();
         if (calendar == null) return;          // books not loaded yet
+        dayAdapter.submit(month[0], month[1], calendar.booksByDay(month[0], month[1]), todayIn(month[0], month[1]));
+
         int undated = calendar.undatedCount();
         binding.tvUndated.setVisibility(undated > 0 ? View.VISIBLE : View.GONE);
         binding.tvUndated.setText(getResources().getQuantityString(
                 calendar.getMode() == BookCalendar.Mode.READ
                         ? R.plurals.calendar_undated_read : R.plurals.calendar_undated_purchased,
                 undated, undated));
+    }
+
+    /** One book → its detail screen. Several books: task 4 replaces this with a list of the day. */
+    private void openDay(List<Book> books) {
+        startActivity(new Intent(this, BookDetailActivity.class)
+                .putExtra(BookDetailActivity.EXTRA_BOOK_ID, books.get(0).getId()));
+    }
+
+    /** Short day names, Monday first, in the phone's language (getShortWeekdays: 1 = Sunday … 7 = Saturday). */
+    private void addWeekdayNames() {
+        String[] names = new DateFormatSymbols(Locale.getDefault()).getShortWeekdays();
+        int[] mondayFirst = {Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY,
+                Calendar.FRIDAY, Calendar.SATURDAY, Calendar.SUNDAY};
+        for (int d : mondayFirst) {
+            TextView tv = new TextView(this);
+            tv.setText(names[d]);
+            tv.setGravity(Gravity.CENTER);
+            tv.setMaxLines(1);
+            TextViewCompat.setTextAppearance(tv, R.style.TextAppearance_App_Label);
+            tv.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            binding.rowWeekdays.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        }
+    }
+
+    /** Today's day of month if today (phone's time zone) is in the given month, otherwise 0. */
+    private static int todayIn(int year, int month) {
+        Calendar now = Calendar.getInstance();
+        return now.get(Calendar.YEAR) == year && now.get(Calendar.MONTH) + 1 == month
+                ? now.get(Calendar.DAY_OF_MONTH) : 0;
     }
 
     /** "March 2026" in the phone's language. LLLL = month name on its own (not inside a date). */

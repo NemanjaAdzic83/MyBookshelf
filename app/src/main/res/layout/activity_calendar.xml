@@ -123,6 +123,22 @@
                     app:tint="@color/text_primary" />
             </LinearLayout>
 
+            <!-- Mon … Sun, filled from code in the phone's language -->
+            <LinearLayout
+                android:id="@+id/row_weekdays"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:importantForAccessibility="noHideDescendants"
+                android:orientation="horizontal" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_calendar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:nestedScrollingEnabled="false" />
+
             <TextView
                 android:id="@+id/tv_undated"
                 android:layout_width="match_parent"

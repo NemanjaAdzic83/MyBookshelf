@@ -31,6 +31,15 @@ public final class CoverLoader {
                 .into(target);
     }
 
+    /**
+     * For a recycled view that now shows no book (e.g. an empty calendar day): cancels a request
+     * that may still be running and removes the old picture, so it cannot appear later.
+     */
+    public static void clear(ImageView target) {
+        Glide.with(target).clear(target);
+        target.setImageDrawable(null);
+    }
+
     // add: import android.graphics.drawable.Drawable;
 
     /**
