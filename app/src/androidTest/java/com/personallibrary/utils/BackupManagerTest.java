@@ -533,4 +533,21 @@ public class BackupManagerTest {
         assertEquals(1, notes.size());
         assertEquals("Kept, trimmed", notes.get(0).getText());
     }
+
+    @Test
+    public void import_nullNoteText_isSkipped() throws Exception {
+        // JSON null (not the word "null"); put("text", null) would remove the key instead
+        JSONObject nullText = new JSONObject();
+        nullText.put("text", JSONObject.NULL);
+        nullText.put("createdAt", 1_000L);
+        JSONObject book = withNotes(entry("Dune", "Herbert"),
+                nullText,
+                noteJson("Kept", 2_000L));
+
+        importInto(dbB, coversB, zipOf(backupJson(book)));
+
+        List<Note> notes = dbB.noteDao().getNotesForBook(findByTitle(dbB, "Dune").getId());
+        assertEquals(1, notes.size());
+        assertEquals("Kept", notes.get(0).getText());
+    }
 }

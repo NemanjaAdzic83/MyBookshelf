@@ -340,7 +340,8 @@ public final class BackupManager {
         for (int i = 0; i < notes.length(); i++) {
             JSONObject o = notes.optJSONObject(i);
             if (o == null) continue;
-            String text = NoteInput.cleanText(o.optString("text", ""));
+            // isNull: a missing key or JSON null; optString would turn JSON null into the word "null"
+            String text = o.isNull("text") ? null : NoteInput.cleanText(o.optString("text", ""));
             if (text == null) continue;
 
             Note n = new Note();
