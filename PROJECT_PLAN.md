@@ -73,6 +73,7 @@ Detaljan plan: `docs/plans/2026-12-02-redesign-paper-ink.md`. Mockup: https://cl
 | 7.1 | Čuvati ISBN uz knjigu (nova verzija baze + migracija + backup) | ISBN vidljiv na detaljima, preživi export/import |
 | 7.2 | Upozorenje na duplikat pri skeniranju po ISBN-u | Skeniranje iste knjige dvaput javlja da već postoji |
 | 7.3 | Pretraga koja povezuje ćirilicu i latinicu (`Андрић` ↔ `Andrić`) | Obje varijante nalaze istu knjigu |
+| 7.4 | Engleski plurali (`<plurals>`) na telefonu na srpskom: Android bira oblik po jeziku telefona, pa 21 dobija "one" ("21 book"). Nalaz pregleda 9.2 (2026-12-12); važi za svih 7 plurala | Telefon na srpskom: 1 → "book", 21 i 2 → "books" |
 
 Nove funkcije iz analize (2026-12-02), za kasnije: statistika čitanja, "trenutno čitam" + godišnji cilj,
 pozajmljene knjige. (Bilješke/citati i statistika su u fazi 9; v6 sadrži samo bilješke – odluka 2026-12-08.)

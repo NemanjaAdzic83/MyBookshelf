@@ -179,33 +179,45 @@ Odluke iz razgovora 2026-12-09 (mijenjaju prvobitni dogovor od 2026-12-08):
 | 3 | Mreža: `CalendarDayAdapter`, `item_calendar_day` (2:3), naslovnice, "+N", današnji dan; `CoverLoader.clear()` | ✅ `b06f189`, emulator (jan 2026 = baza) |
 | 4 | `DayBooksSheet`: spisak knjiga dana (postojeći `BookListAdapter`), knjige iz ViewModela aktivnosti; rotacija | ✅ `7fd5f41`, emulator |
 | 5 | `views/MonthBarsView` (`onDraw`), ukupno za godinu, klik na stubac → mjesec | ✅ `7420d9b`, emulator (2026: 14 kupljenih / 9 pročitanih, jan 2027 samo linija, tamna tema) |
-| 6 | `onRestart` → `reload()`, dokumentacija (README, `CLAUDE.md` paket `views`, `PROJECT_PLAN` 9.2 ✅) | ✅ emulator: "Mark as unread" na detaljima → povratak → 8 pročitanih, avgust 0 |
+| 6 | `onRestart` → `reload()`, dokumentacija (README, `CLAUDE.md` paket `views`, `PROJECT_PLAN` 9.2 ✅) | ✅ `cbab3fd`, emulator: "Mark as unread" na detaljima → povratak → 8 pročitanih, avgust 0 |
 
 Odstupanja od plana (ledger u `.superpowers/sdd/2026-12-09-calendar-stats-plan/progress.md`, nije u Gitu):
 `CalendarDayAdapter.submit(year, month, byDay, today)` i `onDayClick(long dayUtcMillis, List<Book>)` (adapteru treba datum
 za TalkBack i spisak dana); prekidač koristi Material `OutlinedButton` (ne `Widget.App.Button.Outlined` – zakucan teal tekst);
 `DayBooksSheet` se otvara cijeli (`STATE_EXPANDED`, kao `NoteSheet`).
-Stanje: 70 unit testova zeleno (57 + 13 `BookCalendarTest`); instrumented nisu mijenjani ni pokretani.
+Stanje poslije zadatka 6: 70 unit testova zeleno (57 + 13 `BookCalendarTest`); instrumented nisu mijenjani ni pokretani.
 Odluka u zadatku 5 (opcija A): `MonthBarsView` je za TalkBack jedan element sa opisom svih mjeseci; mjesec se bira
 strelicama `‹ ›` (bez `ExploreByTouchHelper`).
 Zapažanje: u položenom ekranu ćelije kalendara su vrlo visoke (široke kolone × 2:3) – moguća dorada na kraju.
 Provjera na emulatoru: dodiri preko `adb shell input tap` po koordinatama su nepouzdani dok se ekran učitava – tapkati
 po `resource-id` iz `uiautomator dump`. Paket aplikacije na uređaju je `com.example.mybookshelf` (`applicationId`);
 `com.personallibrary` na emulatoru je stara, posebna aplikacija (ćirilica) – ne mijenjati je.
+Smrt procesa na emulatoru: ekran otvoriti, Home, `adb shell am kill com.example.mybookshelf`, pa ponovo pokrenuti aplikaciju.
+
+Pregled cijele funkcije (2026-12-12, svježi agent-recenzent, `1b07274..cbab3fd`): "spremno", bez kritičnih i važnih nalaza.
+Sitni nalazi – ispravljeni 2026-12-12, svaki provjeren na emulatoru:
+  4. ✅ `a4380cd` logika mjeseci u Android klasama → `BookCalendar.addMonths` / `utcMidnight` / `utcDate` (TDD, +5 testova;
+     `floorDiv`/`floorMod`), koriste ih `CalendarViewModel`, `CalendarDayAdapter`, `DayBooksSheet` – nema više tri kopije UTC koda
+  1. ✅ `0f67349` smrt procesa vraćala tekući mjesec → `SavedStateHandle` (godina, mjesec, režim) + polje `started`;
+     `lifecycle-viewmodel-savedstate:2.7.0` naveden izričito (već je bio tranzitivno). Greška prvo reprodukovana (`am kill`)
+  3, 2, 6. ✅ `75360b6` stubac: mjesec samo ako je prst podignut u koloni gdje je spušten (`ACTION_CANCEL` pri skrolu);
+     stupci bez `setClickable` (TalkBack ne nudi klik koji ne radi), opis počinje sa "2026 · 9 books read: …";
+     Home kolone: TalkBack akcija "open calendar" (`replaceAccessibilityAction`) – natpis nije provjeren (emulator nema TalkBack)
+  5. Odloženo: engleski plurali na telefonu na srpskom ("21 book") – cijela aplikacija, zadatak 7.4 u `PROJECT_PLAN.md`.
+Stanje: 75 unit testova zeleno (57 + 18 `BookCalendarTest`), `assembleDebug` prolazi; instrumented nisu mijenjani ni pokretani.
 
 ## Trenutni zadatak
 
-9.2 – kalendar: svih 6 zadataka gotovo na `main` (`f50bfba`..zadatak 6). Zadaci 1–4 pushovani 2026-12-12 (`c502d8a`),
-zadaci 5–6 još nisu.
-Sljedeće: pregled cijele funkcije 9.2 (kao za 9.1), pa push uz odobrenje.
+**Faza 9.2 završena** na `main` (`f50bfba`..`75360b6` + ova dokumentacija), pregled urađen i nalazi ispravljeni.
+Zadaci 1–4 pushovani 2026-12-12 (`c502d8a`); zadaci 5–6 i ispravke čekaju push uz odobrenje.
 
 ## Naredni koraci
 
-1. 9.2 – pregled cijele funkcije, ispravke, push uz odobrenje; moguća dorada: visoke ćelije kalendara u položenom ekranu
+1. Push 9.2 uz odobrenje; moguća dorada: visoke ćelije kalendara u položenom ekranu
 2. Greška UTP kod connected testova (vidi Napomene) – odloženo 2026-12-09
 3. 6.5 (srpsko sortiranje u čistu klasu + unit test)
 4. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja
-5. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica)
+5. Faza 7 – poznata ograničenja (ISBN u bazi, duplikat pri skeniranju, ćirilica ↔ latinica, plurali na srpskom telefonu)
 
 ## Napomene
 

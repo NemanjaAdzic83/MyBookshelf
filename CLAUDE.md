@@ -103,7 +103,8 @@ Iz terminala: `./gradlew assembleDebug` (na Windowsu `.\gradlew.bat assembleDebu
   (potrebno za package-private metode). Pokretanje: `.\gradlew.bat testDebugUnitTest` ili zelena strelica u Android Studiju.
   Pokriveno: `GenreConstants` (lista, `normalize`), `BookMatcher` (pretraga, duplikat, isti autor), `Book` (ime autora),
   `GoogleBooksApiClient.alternateForm()`, `ScannerViewModel.extractIsbn()`, `NoteInput` (tekst i strana bilješke),
-  `BookCalendar` (grupisanje po danu/mjesecu u UTC, knjige bez datuma, prazne ćelije od ponedjeljka).
+  `BookCalendar` (grupisanje po danu/mjesecu u UTC, knjige bez datuma, prazne ćelije od ponedjeljka,
+  prelaz mjeseca `addMonths`, dan ↔ ponoć UTC `utcMidnight` / `utcDate`).
 - **Pravilo:** logika koja se testira mora biti u klasi bez Android zavisnosti (npr. `utils/BookMatcher`).
   Klase sa `Handler(Looper.getMainLooper())` u `static` polju (`BookRepository`) ne mogu se učitati u JVM testu
   ("Method ... not mocked"). Ne uključivati `unitTests.returnDefaultValues` i ne dodavati Robolectric.
