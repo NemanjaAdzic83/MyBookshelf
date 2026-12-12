@@ -51,7 +51,9 @@ public class MonthBarsView extends View {
     private final String[] monthLetters = new String[MONTHS];
     private final String[] monthNames;
     private int[] counts = new int[MONTHS];
+    private CharSequence title = "";
     private OnMonthClickListener listener;
+    private int downColumn = -1;        // column where the finger went down, -1 = none
 
     public MonthBarsView(Context context) { this(context, null); }
 
@@ -82,17 +84,25 @@ public class MonthBarsView extends View {
         updateDescription();
     }
 
-    /** counts: books per month, index 0 = January (BookCalendar.countsByMonth). */
-    public void setData(@NonNull int[] counts, @ColorInt int barColor) {
+    /**
+     * counts: books per month, index 0 = January (BookCalendar.countsByMonth).
+     * title: what the numbers are, e.g. "2026 · 9 books read"; TalkBack reads it before the months.
+     */
+    public void setData(@NonNull int[] counts, @ColorInt int barColor, @NonNull CharSequence title) {
         this.counts = counts.clone();
+        this.title = title;
         barPaint.setColor(barColor);
         updateDescription();
         invalidate();                   // draw again with the new numbers
     }
 
+    /**
+     * Not setClickable(true): the view would then tell TalkBack "double-tap to activate", but a
+     * TalkBack double tap has no position, so no month could be chosen. Touches still arrive in
+     * onTouchEvent; TalkBack users change the month with the arrows.
+     */
     public void setOnMonthClickListener(@Nullable OnMonthClickListener l) {
         listener = l;
-        setClickable(l != null);
     }
 
     @Override
@@ -143,18 +153,33 @@ public class MonthBarsView extends View {
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (listener == null) return super.onTouchEvent(event);
-        switch (event.getAction()) {
+        switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                downColumn = columnAt(event.getX());
                 return true;            // "I want this touch", otherwise ACTION_UP never comes
             case MotionEvent.ACTION_UP:
                 performClick();         // for accessibility services; we have no OnClickListener
-                float width = getWidth() - getPaddingLeft() - getPaddingRight();
-                int column = (int) ((event.getX() - getPaddingLeft()) / (width / MONTHS));
-                if (column >= 0 && column < MONTHS) listener.onMonthClick(column + 1);
+                // only when the finger is lifted in the column where it went down:
+                // a small slide onto the next bar must not open the wrong month
+                int column = columnAt(event.getX());
+                if (column != -1 && column == downColumn) listener.onMonthClick(column + 1);
+                downColumn = -1;
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                downColumn = -1;        // the scroll view took over the gesture (the user scrolls)
                 return true;
             default:
-                return super.onTouchEvent(event);
+                return true;            // ACTION_MOVE: nothing to do until the finger is lifted
         }
+    }
+
+    /** Column 0–11 under x, or -1 outside the bars (in the padding). */
+    private int columnAt(float x) {
+        float width = getWidth() - getPaddingLeft() - getPaddingRight();
+        if (width <= 0) return -1;
+        float pos = x - getPaddingLeft();
+        if (pos < 0 || pos >= width) return -1;
+        return (int) (pos / (width / MONTHS));
     }
 
     @Override
@@ -162,9 +187,10 @@ public class MonthBarsView extends View {
         return super.performClick();
     }
 
-    /** TalkBack reads all months: "January 2, February 0, …". */
+    /** TalkBack reads the title and all months: "2026 · 9 books read: January 2, February 0, …". */
     private void updateDescription() {
         StringBuilder sb = new StringBuilder();
+        if (title.length() > 0) sb.append(title).append(": ");
         for (int i = 0; i < MONTHS; i++) {
             if (i > 0) sb.append(", ");
             sb.append(monthNames[i]).append(' ').append(counts[i]);

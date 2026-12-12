@@ -8,6 +8,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -124,6 +126,12 @@ public class HomeFragment extends Fragment {
                 startActivity(CalendarActivity.intent(requireContext(), BookCalendar.Mode.PURCHASED)));
         binding.colRead.setOnClickListener(v ->
                 startActivity(CalendarActivity.intent(requireContext(), BookCalendar.Mode.READ)));
+        // TalkBack: "double-tap to open calendar" instead of "double-tap to activate".
+        // Only the label changes; command null = the normal click (the listeners above) still runs.
+        for (View col : new View[]{binding.colLibrary, binding.colRead}) {
+            ViewCompat.replaceAccessibilityAction(col, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                    getString(R.string.calendar_open_action), null);
+        }
     }
 
     @Override

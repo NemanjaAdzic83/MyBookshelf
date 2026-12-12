@@ -200,6 +200,8 @@
 
     <!-- Calendar screen (purchased / read books by day and month) -->
     <string name="calendar_title">Calendar</string>
+    <!-- TalkBack action on the Library / Read numbers of the Home card: "Double-tap to open calendar" -->
+    <string name="calendar_open_action">open calendar</string>
     <string name="calendar_purchased">Purchased</string>
     <string name="calendar_read">Read</string>
     <string name="calendar_previous_month">Previous month</string>

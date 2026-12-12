@@ -108,11 +108,13 @@ public class CalendarActivity extends AppCompatActivity {
         boolean read = calendar.getMode() == BookCalendar.Mode.READ;
         int year = month[0];
         int total = calendar.yearTotal(year);
-        binding.tvYearTotal.setText(getResources().getQuantityString(
-                read ? R.plurals.calendar_year_read : R.plurals.calendar_year_purchased, total, year, total));
-        // Purchased = dark ink, Read = teal (same as the numbers on the Home card)
+        String yearTotal = getResources().getQuantityString(
+                read ? R.plurals.calendar_year_read : R.plurals.calendar_year_purchased, total, year, total);
+        binding.tvYearTotal.setText(yearTotal);
+        // Purchased = dark ink, Read = teal (same as the numbers on the Home card);
+        // the year total also tells TalkBack what the bars count
         binding.monthBars.setData(calendar.countsByMonth(year),
-                ContextCompat.getColor(this, read ? R.color.primary : R.color.text_primary));
+                ContextCompat.getColor(this, read ? R.color.primary : R.color.text_primary), yearTotal);
 
         int undated = calendar.undatedCount();
         binding.tvUndated.setVisibility(undated > 0 ? View.VISIBLE : View.GONE);
