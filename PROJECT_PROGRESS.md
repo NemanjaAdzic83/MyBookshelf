@@ -1,6 +1,6 @@
 # PROJECT_PROGRESS.md – MyBookshelf
 
-Posljednje ažuriranje: 2026-12-08
+Posljednje ažuriranje: 2026-12-12
 
 ## Završeno
 
@@ -160,7 +160,7 @@ Pregled cijele funkcije (2026-12-08, svježi agent-recenzent, `84d5f9b..aa65b24`
 - Ostavljeno (poznato, sitno): potvrda brisanja bilješke nestane pri rotaciji (isto u cijeloj aplikaciji); dvije bilješke sa istom
   milisekundom mogu zamijeniti mjesta poslije importa. Ideja za kasnije: dijalog za brisanje knjige da kaže da se brišu i bilješke.
 
-### Faza 9.2 – Kalendar i statistika (2026-12-09, u toku, na `main`)
+### Faza 9.2 – Kalendar i statistika (2026-12-09 – 2026-12-12, na `main`)
 
 Dizajn `docs/plans/2026-12-09-calendar-stats-design.md` (`102d3aa`), plan `docs/plans/2026-12-09-calendar-stats-plan.md` (`1b07274`).
 Odluke iz razgovora 2026-12-09 (mijenjaju prvobitni dogovor od 2026-12-08):
@@ -178,27 +178,30 @@ Odluke iz razgovora 2026-12-09 (mijenjaju prvobitni dogovor od 2026-12-08):
 | 2 | `CalendarViewModel`, `CalendarActivity` (prekidač, `‹ mjesec ›`, red bez datuma), klik na Library/Read na Home | ✅ `74b02df`, emulator |
 | 3 | Mreža: `CalendarDayAdapter`, `item_calendar_day` (2:3), naslovnice, "+N", današnji dan; `CoverLoader.clear()` | ✅ `b06f189`, emulator (jan 2026 = baza) |
 | 4 | `DayBooksSheet`: spisak knjiga dana (postojeći `BookListAdapter`), knjige iz ViewModela aktivnosti; rotacija | ✅ `7fd5f41`, emulator |
-| 5 | `views/MonthBarsView` (`onDraw`), ukupno za godinu, klik na stubac → mjesec | sljedeći |
-| 6 | `onRestart` → `reload()`, dokumentacija (README, `CLAUDE.md` testovi, `PROJECT_PLAN` 9.2 ✅) | |
+| 5 | `views/MonthBarsView` (`onDraw`), ukupno za godinu, klik na stubac → mjesec | ✅ `7420d9b`, emulator (2026: 14 kupljenih / 9 pročitanih, jan 2027 samo linija, tamna tema) |
+| 6 | `onRestart` → `reload()`, dokumentacija (README, `CLAUDE.md` paket `views`, `PROJECT_PLAN` 9.2 ✅) | ✅ emulator: "Mark as unread" na detaljima → povratak → 8 pročitanih, avgust 0 |
 
 Odstupanja od plana (ledger u `.superpowers/sdd/2026-12-09-calendar-stats-plan/progress.md`, nije u Gitu):
 `CalendarDayAdapter.submit(year, month, byDay, today)` i `onDayClick(long dayUtcMillis, List<Book>)` (adapteru treba datum
 za TalkBack i spisak dana); prekidač koristi Material `OutlinedButton` (ne `Widget.App.Button.Outlined` – zakucan teal tekst);
 `DayBooksSheet` se otvara cijeli (`STATE_EXPANDED`, kao `NoteSheet`).
 Stanje: 70 unit testova zeleno (57 + 13 `BookCalendarTest`); instrumented nisu mijenjani ni pokretani.
+Odluka u zadatku 5 (opcija A): `MonthBarsView` je za TalkBack jedan element sa opisom svih mjeseci; mjesec se bira
+strelicama `‹ ›` (bez `ExploreByTouchHelper`).
 Zapažanje: u položenom ekranu ćelije kalendara su vrlo visoke (široke kolone × 2:3) – moguća dorada na kraju.
 Provjera na emulatoru: dodiri preko `adb shell input tap` po koordinatama su nepouzdani dok se ekran učitava – tapkati
-po `resource-id` iz `uiautomator dump`.
+po `resource-id` iz `uiautomator dump`. Paket aplikacije na uređaju je `com.example.mybookshelf` (`applicationId`);
+`com.personallibrary` na emulatoru je stara, posebna aplikacija (ćirilica) – ne mijenjati je.
 
 ## Trenutni zadatak
 
-9.2 – kalendar: zadaci 1–4 od 6 gotovi na `main` (`f50bfba`..`7fd5f41` + ova dokumentacija), **nisu pushovani**
-(bilješke 9.1 su pushovane 2026-12-09 do `e511d08`).
-Sljedeće: **zadatak 5** iz `docs/plans/2026-12-09-calendar-stats-plan.md` – `MonthBarsView` (stupci po mjesecima).
+9.2 – kalendar: svih 6 zadataka gotovo na `main` (`f50bfba`..zadatak 6). Zadaci 1–4 pushovani 2026-12-12 (`c502d8a`),
+zadaci 5–6 još nisu.
+Sljedeće: pregled cijele funkcije 9.2 (kao za 9.1), pa push uz odobrenje.
 
 ## Naredni koraci
 
-1. 9.2 – zadatak 5 (stupci), zadatak 6 (`onRestart` + dokumentacija), pa pregled cijele funkcije i push uz odobrenje
+1. 9.2 – pregled cijele funkcije, ispravke, push uz odobrenje; moguća dorada: visoke ćelije kalendara u položenom ekranu
 2. Greška UTP kod connected testova (vidi Napomene) – odloženo 2026-12-09
 3. 6.5 (srpsko sortiranje u čistu klasu + unit test)
 4. 5.11 (opciono) – animacija "pročitano" i bolja prazna stanja

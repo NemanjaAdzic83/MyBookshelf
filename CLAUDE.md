@@ -39,7 +39,7 @@ Sve se čuva lokalno (offline-first), internet treba samo za pretragu po ISBN-u 
 | `models` | `Book` (tabela `books`), `Note` (tabela `notes`, bilješka uz knjigu), `BookInfo` (rezultat ISBN pretrage) |
 | `adapters` | RecyclerView adapteri (grid, lista, grupisano po autoru, "more by author", `CalendarDayAdapter` – ćelije kalendara) |
 | `utils` | `BackupManager`, `BookCalendar` (knjige po danu/mjesecu u UTC), `CoverLoader`, `CoverDrawable`, `CoverStorage`, `GenreConstants`, `GoogleBooksApiClient`, `BookDates`, `BookMatcher`, `NoteInput`, `ScanResultDialog` |
-| `views` | `PillNavigationView` – plutajuća donja navigacija |
+| `views` | `PillNavigationView` – plutajuća donja navigacija, `MonthBarsView` – stupci po mjesecima u kalendaru (crta se u `onDraw`) |
 
 Tok podataka: **Activity/Fragment → ViewModel → BookRepository → BookDao / NoteDao → Room**.
 Navigacija između glavnih ekrana: `MainActivity.load()` radi `replace` fragmenta u `fragment_container`.

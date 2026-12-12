@@ -42,6 +42,8 @@ All colors are defined once as semantic tokens (`primary`, `surface`, `text_seco
 - **Library and wishlist** – two separate lists; one tap on **Bought** moves a book from the wishlist to the library
 - **Home dashboard** – reading progress ring, number of books, read and wishlist counts,
   and a carousel of recently added books
+- **Calendar** – tap **Library** or **Read** on the Home card to see a month of covers by purchase or read date
+  (a day with several books opens their list) and bars with the number of books per month of the year
 - **Barcode / QR scanning** – scan an ISBN and the title, author, publisher and cover are filled in automatically
 - **Two lookup sources** – Google Books first, Open Library as an automatic fallback (no API key required)
 - **Manual entry** – for books no database knows; optional cover picked from the gallery.
@@ -87,7 +89,8 @@ Unit tests run on the JVM, no device needed:
 ```
 
 They cover the pure logic: search normalization, duplicate detection, author name formatting,
-ISBN-10 ↔ ISBN-13 conversion, ISBN extraction from scanned text, genre names and the note input rules.
+ISBN-10 ↔ ISBN-13 conversion, ISBN extraction from scanned text, genre names, the note input rules
+and grouping books by day and month for the calendar.
 
 Instrumented tests run on a device or emulator. They check every database query (on an empty in-memory
 database, including notes and their deletion together with the book), every schema migration (a database

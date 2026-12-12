@@ -80,6 +80,16 @@ public class CalendarActivity extends AppCompatActivity {
         viewModel.getCalendar().observe(this, c -> render());
     }
 
+    /**
+     * Back from another screen (e.g. book detail, where a date was changed or the book deleted):
+     * load the books again. Not called on the first start or on rotation, so no double loading.
+     */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        viewModel.reload();
+    }
+
     private BookCalendar.Mode modeFromIntent() {
         String name = getIntent().getStringExtra(EXTRA_MODE);
         return BookCalendar.Mode.READ.name().equals(name) ? BookCalendar.Mode.READ : BookCalendar.Mode.PURCHASED;

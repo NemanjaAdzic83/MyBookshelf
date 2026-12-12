@@ -85,7 +85,7 @@ Dizajn i planovi u `docs/plans/` (`2026-12-08-book-notes-design.md`, `2026-12-08
 | # | Zadatak | Kako provjeriti |
 |---|---|---|
 | 9.1 | ✅ Bilješke uz knjigu: tabela `notes` (baza v6, CASCADE), prikaz na detaljima, dodavanje/izmjena/brisanje, backup `version: 3` | Bilješke preživljavaju nadogradnju, brisanje knjige ih briše, export/import ih vraća |
-| 9.2 | 🔄 Kalendar kupljenih/pročitanih knjiga + statistika po mjesecima (klik na "Library"/"Read" na Home); dizajn i plan u `docs/plans/2026-12-09-calendar-stats-*.md`, zadaci 1–4 od 6 gotovi | "Purchased"/"Read" iznad kalendara, dan = naslovnica + "+N", spisak dana odozdo, stupci ispod kalendara (vlastiti `View`), godina prati kalendar |
+| 9.2 | ✅ Kalendar kupljenih/pročitanih knjiga + statistika po mjesecima (klik na "Library"/"Read" na Home); dizajn i plan u `docs/plans/2026-12-09-calendar-stats-*.md` | "Purchased"/"Read" iznad kalendara, dan = naslovnica + "+N", spisak dana odozdo, stupci ispod kalendara (vlastiti `View`), godina prati kalendar |
 
 ## Faza 8 – Moguće dalje učenje (otvoreno)
 
