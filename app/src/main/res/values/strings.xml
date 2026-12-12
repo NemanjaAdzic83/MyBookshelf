@@ -215,5 +215,14 @@
         <item quantity="one">%d read book without a date</item>
         <item quantity="other">%d read books without a date</item>
     </plurals>
+    <!-- Above the monthly bars: year, then the number of books in that year -->
+    <plurals name="calendar_year_purchased">
+        <item quantity="one">%1$d · %2$d book purchased</item>
+        <item quantity="other">%1$d · %2$d books purchased</item>
+    </plurals>
+    <plurals name="calendar_year_read">
+        <item quantity="one">%1$d · %2$d book read</item>
+        <item quantity="other">%1$d · %2$d books read</item>
+    </plurals>
 
 </resources>

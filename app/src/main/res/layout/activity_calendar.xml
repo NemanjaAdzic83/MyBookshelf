@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Calendar screen (Paper & Ink): header with back + title, Purchased | Read switch,
-     month row "‹ March 2026 ›", then (later tasks) the month grid and the monthly bars,
+     month row "‹ March 2026 ›", the month grid, the year total with the monthly bars,
      and the line "N books without purchase date". Everything scrolls together. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -138,6 +138,22 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:nestedScrollingEnabled="false" />
+
+            <!-- "2026 · 14 books purchased" for the year of the shown month -->
+            <TextView
+                android:id="@+id/tv_year_total"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:textAppearance="@style/TextAppearance.App.Body"
+                android:textColor="@color/text_primary" />
+
+            <!-- one bar per month of that year; tap a bar to open the month -->
+            <com.personallibrary.views.MonthBarsView
+                android:id="@+id/month_bars"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
 
             <TextView
                 android:id="@+id/tv_undated"

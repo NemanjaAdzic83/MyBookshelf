@@ -62,6 +62,11 @@ public class CalendarActivity extends AppCompatActivity {
         binding.rvCalendar.setAdapter(dayAdapter);
         binding.btnPrevMonth.setOnClickListener(v -> viewModel.showPreviousMonth());
         binding.btnNextMonth.setOnClickListener(v -> viewModel.showNextMonth());
+        // the bars show the year of the shown month, so a bar opens that month in the same year
+        binding.monthBars.setOnMonthClickListener(m -> {
+            int[] shown = viewModel.getShownMonth().getValue();
+            if (shown != null) viewModel.showMonth(shown[0], m);
+        });
 
         // check the current mode first, then listen, so the first check is not a "change"
         binding.toggleMode.check(viewModel.getMode() == BookCalendar.Mode.READ
@@ -89,6 +94,15 @@ public class CalendarActivity extends AppCompatActivity {
         BookCalendar calendar = viewModel.getCalendar().getValue();
         if (calendar == null) return;          // books not loaded yet
         dayAdapter.submit(month[0], month[1], calendar.booksByDay(month[0], month[1]), todayIn(month[0], month[1]));
+
+        boolean read = calendar.getMode() == BookCalendar.Mode.READ;
+        int year = month[0];
+        int total = calendar.yearTotal(year);
+        binding.tvYearTotal.setText(getResources().getQuantityString(
+                read ? R.plurals.calendar_year_read : R.plurals.calendar_year_purchased, total, year, total));
+        // Purchased = dark ink, Read = teal (same as the numbers on the Home card)
+        binding.monthBars.setData(calendar.countsByMonth(year),
+                ContextCompat.getColor(this, read ? R.color.primary : R.color.text_primary));
 
         int undated = calendar.undatedCount();
         binding.tvUndated.setVisibility(undated > 0 ? View.VISIBLE : View.GONE);
