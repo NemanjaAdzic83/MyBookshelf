@@ -36,7 +36,6 @@ public final class BookCalendar {
         this.mode = mode;
         int noDate = 0;
         if (books != null) {
-            Calendar c = Calendar.getInstance(UTC);
             for (Book b : books) {
                 if (!counts(b)) continue;
                 long millis = mode == Mode.PURCHASED ? b.getPurchaseDate() : b.getReadDate();
@@ -44,9 +43,8 @@ public final class BookCalendar {
                     noDate++;
                     continue;
                 }
-                c.setTimeInMillis(millis);
                 dated.add(b);
-                dates.add(new int[]{c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)});
+                dates.add(utcDate(millis));
             }
         }
         undated = noDate;
@@ -105,6 +103,30 @@ public final class BookCalendar {
         c.set(year, month - 1, 1);
         // DAY_OF_WEEK: Sunday = 1, Monday = 2 … Saturday = 7  →  Monday 0 … Sunday 6
         return (c.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+    }
+
+    /**
+     * The month delta months away: {year, month 1–12}. December + 1 = January of the next year.
+     * Months are counted from year 0; floorDiv/floorMod (not / and %) keep negative deltas right.
+     */
+    public static int[] addMonths(int year, int month, int delta) {
+        int index = year * 12 + (month - 1) + delta;
+        return new int[]{Math.floorDiv(index, 12), Math.floorMod(index, 12) + 1};
+    }
+
+    /** The day as it is stored for books: midnight UTC in ms. month = 1–12. */
+    public static long utcMidnight(int year, int month, int day) {
+        Calendar c = Calendar.getInstance(UTC);
+        c.clear();
+        c.set(year, month - 1, day);
+        return c.getTimeInMillis();
+    }
+
+    /** {year, month 1–12, day} of a stored date, read in UTC (the opposite of utcMidnight). */
+    public static int[] utcDate(long millis) {
+        Calendar c = Calendar.getInstance(UTC);
+        c.setTimeInMillis(millis);
+        return new int[]{c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)};
     }
 
     /** month = 1–12 */

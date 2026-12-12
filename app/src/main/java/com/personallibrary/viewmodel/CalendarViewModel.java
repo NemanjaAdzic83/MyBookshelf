@@ -80,8 +80,7 @@ public class CalendarViewModel extends AndroidViewModel {
     private void moveMonths(int delta) {
         int[] m = shownMonth.getValue();
         if (m == null) return;
-        // months counted from year 0: December + 1 becomes January of the next year
-        int index = m[0] * 12 + (m[1] - 1) + delta;
-        showMonth(index / 12, index % 12 + 1);
+        int[] next = BookCalendar.addMonths(m[0], m[1], delta);   // December + 1 = January of the next year
+        showMonth(next[0], next[1]);
     }
 }

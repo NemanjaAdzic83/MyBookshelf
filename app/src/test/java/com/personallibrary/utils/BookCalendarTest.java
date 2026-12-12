@@ -1,5 +1,6 @@
 package com.personallibrary.utils;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -198,5 +199,44 @@ public class BookCalendarTest {
 
         assertFalse(cal.booksByDay(2026, 3).isEmpty());
         assertEquals(1, cal.countsByMonth(2026)[2]);
+    }
+
+    // --- month navigation and UTC day conversion (shared by the ViewModel, the grid and the day sheet) ---
+
+    @Test
+    public void addMonths_withinTheYear() {
+        assertArrayEquals(new int[]{2026, 4}, BookCalendar.addMonths(2026, 3, 1));
+        assertArrayEquals(new int[]{2026, 2}, BookCalendar.addMonths(2026, 3, -1));
+        assertArrayEquals(new int[]{2026, 3}, BookCalendar.addMonths(2026, 3, 0));
+    }
+
+    @Test
+    public void addMonths_decemberToJanuary_changesTheYear() {
+        assertArrayEquals(new int[]{2027, 1}, BookCalendar.addMonths(2026, 12, 1));
+        assertArrayEquals(new int[]{2025, 12}, BookCalendar.addMonths(2026, 1, -1));
+    }
+
+    @Test
+    public void addMonths_moreThanAYear() {
+        assertArrayEquals(new int[]{2028, 1}, BookCalendar.addMonths(2026, 5, 20));
+        assertArrayEquals(new int[]{2024, 12}, BookCalendar.addMonths(2026, 5, -17));
+    }
+
+    @Test
+    public void utcMidnight_isTheStoredDateOfThatDay_inAnyPhoneZone() {
+        for (String zone : new String[]{"America/New_York", "Asia/Tokyo"}) {
+            TimeZone.setDefault(TimeZone.getTimeZone(zone));
+            assertEquals(utc(2026, 3, 1), BookCalendar.utcMidnight(2026, 3, 1));
+            assertEquals(utc(2024, 2, 29), BookCalendar.utcMidnight(2024, 2, 29));
+        }
+    }
+
+    @Test
+    public void utcDate_readsYearMonthDayInUtc_inAnyPhoneZone() {
+        for (String zone : new String[]{"America/New_York", "Asia/Tokyo"}) {
+            TimeZone.setDefault(TimeZone.getTimeZone(zone));
+            assertArrayEquals(new int[]{2026, 3, 1}, BookCalendar.utcDate(utc(2026, 3, 1)));
+            assertArrayEquals(new int[]{2026, 12, 31}, BookCalendar.utcDate(utc(2026, 12, 31)));
+        }
     }
 }

@@ -16,11 +16,9 @@ import com.personallibrary.utils.BookCalendar;
 import com.personallibrary.utils.BookDates;
 import com.personallibrary.utils.CoverLoader;
 
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.TimeZone;
 
 /**
  * Cells of one month in the calendar grid (GridLayoutManager with 7 columns, week from Monday):
@@ -119,7 +117,7 @@ public class CalendarDayAdapter extends RecyclerView.Adapter<CalendarDayAdapter.
         b.tvMore.setVisibility(more > 0 ? View.VISIBLE : View.GONE);
         b.tvMore.setText(b.getRoot().getContext().getString(R.string.calendar_more, more));
 
-        long dayUtc = utcMidnight(year, month, day);
+        long dayUtc = BookCalendar.utcMidnight(year, month, day);
         b.cardDay.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         b.cardDay.setContentDescription(b.getRoot().getContext().getString(
                 R.string.calendar_day_description, BookDates.format(dayUtc), titles(books)));
@@ -137,13 +135,6 @@ public class CalendarDayAdapter extends RecyclerView.Adapter<CalendarDayAdapter.
             sb.append(book.getTitle());
         }
         return sb.toString();
-    }
-
-    private static long utcMidnight(int year, int month, int day) {
-        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        c.clear();
-        c.set(year, month - 1, day);
-        return c.getTimeInMillis();
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

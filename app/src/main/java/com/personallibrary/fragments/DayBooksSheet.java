@@ -19,12 +19,11 @@ import com.personallibrary.activities.BookDetailActivity;
 import com.personallibrary.adapters.BookListAdapter;
 import com.personallibrary.databinding.SheetDayBooksBinding;
 import com.personallibrary.models.Book;
+import com.personallibrary.utils.BookCalendar;
 import com.personallibrary.utils.BookDates;
 import com.personallibrary.viewmodel.CalendarViewModel;
 
-import java.util.Calendar;
 import java.util.List;
-import java.util.TimeZone;
 
 /**
  * Books of one calendar day, for days with more than one book. Only the day travels in the
@@ -66,9 +65,8 @@ public class DayBooksSheet extends BottomSheetDialogFragment {
         binding.rvDayBooks.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvDayBooks.setAdapter(adapter);
 
-        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        c.setTimeInMillis(dayUtc);
-        int year = c.get(Calendar.YEAR), month = c.get(Calendar.MONTH) + 1, day = c.get(Calendar.DAY_OF_MONTH);
+        int[] date = BookCalendar.utcDate(dayUtc);
+        int year = date[0], month = date[1], day = date[2];
 
         CalendarViewModel viewModel = new ViewModelProvider(requireActivity()).get(CalendarViewModel.class);
         viewModel.getCalendar().observe(getViewLifecycleOwner(), calendar -> {
